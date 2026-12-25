@@ -1,0 +1,45 @@
+# Example: Scheduled daily incremental IndexNow push using GitHub Actions.
+#
+# How to use in YOUR website repository:
+# 1. Put indexnow.py at the root of your repo (or keep the curl step below to download it).
+# 2. Add GitHub repository variables (Settings -> Secrets and variables -> Actions -> Variables):
+#      SITE_URL     = https://www.yourdomain.com
+#      SITEMAP_URL  = https://www.yourdomain.com/sitemap.xml  (optional)
+# 3. Add GitHub repository secret:
+#      INDEXNOW_KEY = your-32-char-indexnow-key  (must also be hosted at https://yourdomain.com/<key>.txt)
+# 4. Copy this file to .github/workflows/indexnow.yml in your repo and commit.
+
+name: IndexNow Incremental Push
+
+on:
+  schedule:
+    # 02:17 UTC = 10:17 Beijing time, every day
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download latest indexnow.py
+        run: curl -fsSL https://raw.githubusercontent.com/riceshowerX/indexnow-pusher/main/indexnow.py -o indexnow.py
+
+      - name: Restore incremental state
+        uses: actions/cache@v4
+        with:
+          path: state.json
+          key: indexnow-state-${{ vars.SITE_URL }}-${{ github.run_id }}
+          restore-keys: |
+            indexnow-state-${{ vars.SITE_URL }}-
+
+      - name: Initialize config & submit incremental URLs
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITEMAP_URL: ${{ vars.SITEMAP_URL }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          python indexnow.py init --site "$SITE_URL" --key "$INDEXNOW_KEY" ${SITEMAP_URL:+--sitemap "$SITEMAP_URL"}
+          python indexnow.py push

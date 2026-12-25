@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IndexNow 推送工作台</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --border: #e6eaf2;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --indigo: #4f46e5;
+    --ok: #16a34a;
+    --ok-bg: #f0fdf4;
+    --ok-border: #bbf7d0;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --err: #dc2626;
+    --err-bg: #fef2f2;
+    --err-border: #fecaca;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .03), 0 6px 24px -8px rgba(15, 23, 42, .06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1100px 380px at 85% -120px, rgba(37, 99, 235, .10), transparent 65%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 22px 64px; }
+
+  /* Hero */
+  .hero {
+    position: relative; overflow: hidden;
+    border-radius: 20px; padding: 30px 34px;
+    background: linear-gradient(125deg, #172554 0%, #1d4ed8 52%, #4f46e5 100%);
+    color: #fff; box-shadow: 0 14px 36px -14px rgba(37, 99, 235, .45);
+    display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -60px; top: -80px; width: 280px; height: 280px;
+    border-radius: 50%; background: rgba(255,255,255,.07); pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18);
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .3px;
+  }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.2); }
+  .hero h1 { margin: 12px 0 8px; font-size: 27px; font-weight: 700; letter-spacing: -.4px; }
+  .hero p { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; max-width: 620px; }
+  .hero-right { text-align: right; position: relative; z-index: 1; }
+  .hero-host {
+    display: inline-block; background: rgba(15, 23, 42, .24); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 8px 14px;
+    font-family: Consolas, Monaco, monospace; font-size: 13px; color: #e0ecff; word-break: break-all;
+  }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0 22px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  .stat-label svg { width: 15px; height: 15px; color: var(--primary); }
+  .stat-value { font-size: 23px; font-weight: 700; margin-top: 6px; letter-spacing: -.4px; color: var(--text); }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden;
+  }
+  .card-head {
+    padding: 20px 24px 16px; display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; font-weight: 700; font-size: 15px;
+    box-shadow: 0 4px 10px -3px rgba(37, 99, 235, .4);
+  }
+  .card-title { flex: 1; }
+  .card-title h2 { margin: 0; font-size: 16.5px; font-weight: 650; letter-spacing: -.2px; }
+  .card-title p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .done-tag {
+    font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-bg);
+    border: 1px solid var(--ok-border); border-radius: 999px; padding: 3px 10px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .done-tag svg { width: 13px; height: 13px; }
+  .card-body { padding: 20px 24px 24px; }
+
+  /* Forms */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+  .field .help { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  input[type="text"], input[type="url"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px 12px; font-size: 14px; color: var(--text);
+    border: 1px solid #d8e0ec; border-radius: 10px; background: #fff; outline: none;
+    transition: border-color .15s, box-shadow .15s; font-family: inherit;
+  }
+  input.mono { font-family: Consolas, Monaco, monospace; font-size: 13.5px; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3.5px rgba(37, 99, 235, .12); }
+  .input-group { display: flex; gap: 8px; }
+  .input-group input { flex: 1; }
+
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: #f8fafc; border: 1px solid #eef2f7; border-radius: 12px; padding: 12px 14px; margin-top: 16px;
+  }
+  .switch-row b { font-size: 13px; font-weight: 600; color: var(--text-2); display: block; }
+  .switch-row span.sub { font-size: 12px; color: var(--muted); }
+  .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: .2s; }
+  .slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+
+  /* Buttons */
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+  button, .btn-a {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    cursor: pointer; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid transparent; background: #eef2f7; color: var(--text-2);
+    text-decoration: none; transition: background .15s, box-shadow .15s, transform .05s, border-color .15s;
+    font-family: inherit; line-height: 1.3;
+  }
+  button svg, .btn-a svg { width: 15px; height: 15px; flex-shrink: 0; }
+  button:active:not(:disabled), .btn-a:active { transform: translateY(1px); }
+  button:hover:not(:disabled), .btn-a:hover { filter: brightness(.97); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; box-shadow: 0 4px 12px -4px rgba(37,99,235,.45); }
+  .btn-outline { background: #fff; border-color: #d8e0ec; color: var(--text-2); }
+  .btn-outline:hover:not(:disabled) { border-color: #bfdbfe; background: #f8fbff; }
+  .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border-color: #dbeafe; }
+  .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; box-shadow: 0 4px 12px -4px rgba(22,163,74,.4); padding: 12px 20px; font-size: 14px; }
+  .btn-dark { background: #0f172a; color: #fff; }
+  .btn-lg { padding: 12px 20px; font-size: 14px; }
+
+  /* Spinner */
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: currentColor; border-radius: 50%; animation: sp .7s linear infinite; }
+  .btn-outline .spin, .btn-soft .spin { border-color: rgba(37,99,235,.2); border-top-color: var(--primary); }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  /* Details guide */
+  details.guide { margin-top: 18px; border: 1px solid var(--border); background: #fbfcfe; border-radius: 12px; padding: 11px 15px; }
+  details.guide summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary-dark); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  details.guide summary::-webkit-details-marker { display: none; }
+  details.guide summary::after { content: "+"; font-size: 17px; font-weight: 400; color: var(--muted); }
+  details.guide[open] summary::after { content: "−"; }
+  .steps { margin: 12px 0 2px; padding-left: 20px; font-size: 13px; color: var(--text-2); line-height: 1.8; }
+  code { background: #f1f5f9; color: #1e40af; padding: 1.5px 6px; border-radius: 5px; font-family: Consolas, Monaco, monospace; font-size: 12.5px; word-break: break-all; }
+
+  /* Alerts & Results */
+  .panel { border-radius: 12px; padding: 14px 16px; margin-top: 16px; font-size: 13.5px; border: 1px solid; }
+  .panel-ok { background: var(--ok-bg); border-color: var(--ok-border); color: #14532d; }
+  .panel-err { background: var(--err-bg); border-color: var(--err-border); color: #7f1d1d; }
+  .panel-warn { background: var(--warn-bg); border-color: var(--warn-border); color: #78350f; }
+  .panel-info { background: var(--primary-soft); border-color: #dbeafe; color: #1e3a8a; }
+  .panel-title { font-weight: 650; font-size: 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .panel-title svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .check-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 5px; font-size: 12.5px; }
+  .check-list li { padding-left: 18px; position: relative; }
+  .check-list li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; position: absolute; left: 4px; top: 8px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 10px; }
+  .chip { background: #fff; border: 1px solid rgba(37,99,235,.16); border-radius: 10px; padding: 8px 13px; font-size: 12px; color: var(--muted); }
+  .chip b { display: block; font-size: 18px; color: var(--text); margin-bottom: 1px; }
+
+  .url-list { background: rgba(255,255,255,.7); border: 1px solid rgba(148,163,184,.2); border-radius: 10px; padding: 8px 10px; margin-top: 8px; display: grid; gap: 3px; max-height: 190px; overflow: auto; }
+  .url-list a { color: #1d4ed8; text-decoration: none; font-family: Consolas, monospace; font-size: 12px; padding: 3px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .url-list a:hover { background: #eff6ff; text-decoration: underline; }
+
+  /* Push result table */
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 12px; }
+  .sum-box { background: rgba(255,255,255,.78); border-radius: 10px; padding: 10px 14px; }
+  .sum-box .n { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .sum-box .t { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tbl-wrap { max-height: 280px; overflow: auto; border-radius: 10px; border: 1px solid rgba(148,163,184,.25); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+  th { text-align: left; background: #f8fafc; color: var(--muted); font-weight: 600; padding: 9px 12px; position: sticky; top: 0; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; color: var(--text-2); }
+  tr:last-child td { border-bottom: none; }
+  .status-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-family: Consolas, monospace; font-weight: 700; font-size: 11.5px; }
+  .st-ok { background: #dcfce7; color: #166534; }
+  .st-202 { background: #e0e7ff; color: #3730a3; }
+  .st-fail { background: #fee2e2; color: #991b1b; }
+  .st-dry { background: #f1f5f9; color: #475569; }
+
+  .section-divider { display: flex; align-items: center; gap: 10px; margin: 22px 0 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .section-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  textarea { min-height: 110px; resize: vertical; font-family: Consolas, Monaco, monospace; font-size: 12.5px; line-height: 1.6; background: #fcfdff; }
+  .limit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 12px; padding: 10px 14px; margin-top: 16px; }
+  .limit-row label { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0; }
+  .limit-row input { width: 120px; padding: 7px 10px; }
+  .limit-row span { font-size: 12px; color: var(--muted); }
+
+  /* Real-time Progress */
+  .prog-card { display: none; margin-top: 16px; border: 1px solid #dbeafe; background: linear-gradient(180deg, #f8fbff, #f1f6ff); border-radius: 14px; padding: 16px 18px; }
+  .prog-card.show { display: block; }
+  .prog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .prog-title { font-weight: 650; font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .prog-title .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulseDot 1.2s ease-in-out infinite; }
+  .prog-title .pulse.done { background: var(--ok); animation: none; }
+  .prog-title .pulse.err { background: var(--err); animation: none; }
+  .prog-title .pulse.stop { background: var(--warn); animation: none; }
+  @keyframes pulseDot { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,.35); } 50% { box-shadow: 0 0 0 6px rgba(37,99,235,0); } }
+  .prog-pct { font-size: 25px; font-weight: 750; color: var(--primary-dark); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .prog-track { height: 12px; background: #dbe7fa; border-radius: 999px; overflow: hidden; position: relative; margin: 12px 0; }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #4f46e5); border-radius: 999px; transition: width .35s ease, background .25s; }
+  .prog-fill.indet { position: absolute; width: 38%; animation: indetSlide 1.2s ease-in-out infinite; }
+  @keyframes indetSlide { 0% { left: -38%; } 100% { left: 100%; } }
+  .prog-fill.done-ok { background: linear-gradient(90deg, #16a34a, #22c55e); }
+  .prog-fill.done-warn { background: linear-gradient(90deg, #d97706, #f59e0b); }
+  .prog-fill.done-err { background: linear-gradient(90deg, #dc2626, #ef4444); }
+  .prog-metrics { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12.5px; color: var(--muted); }
+  .prog-metrics b { color: var(--text); font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  .prog-metrics b.c-ok { color: var(--ok); }
+  .prog-metrics b.c-err { color: var(--err); }
+  .prog-feed { margin-top: 12px; background: rgba(255,255,255,.8); border: 1px solid rgba(191,219,254,.6); border-radius: 9px; padding: 7px 11px; font-family: Consolas, Monaco, monospace; font-size: 12px; max-height: 110px; overflow: auto; }
+  .prog-feed-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; color: var(--text-2); }
+  .prog-feed-row i { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; font-style: normal; }
+
+  .badge-soft { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: #f1f5f9; color: #475569; border-radius: 8px; padding: 4px 10px; font-weight: 500; }
+
+  /* Toast */
+  #toastWrap { position: fixed; top: 20px; right: 20px; z-index: 999; display: grid; gap: 8px; }
+  .toast {
+    background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px;
+    box-shadow: 0 10px 28px -8px rgba(15,23,42,.4); animation: slideIn .22s ease-out;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 860px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .hero { padding: 24px; }
+    .hero-right { text-align: left; }
+    .card-head, .card-body { padding-left: 18px; padding-right: 18px; }
+  }
+</style>
+</head>
+<body>
+<div id="toastWrap"></div>
+
+<div class="wrap">
+  <!-- Hero -->
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow"><span class="dot-live"></span> IndexNow 手动推送工作台</div>
+      <h1>让每一次更新，都快一步被必应收录</h1>
+      <p>无需建站系统内置支持，自动抓取 Sitemap、识别增量变更，通过 IndexNow 协议直接通知 Bing 等搜索引擎。</p>
+    </div>
+    <div class="hero-right">
+      <div class="hero-host" id="heroHost">www.example.com</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        已成功推送记录
+      </div>
+      <div class="stat-value" id="statKnown">—</div>
+      <div class="stat-sub" id="statLastPush">尚未推送</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Sitemap 页面总数
+      </div>
+      <div class="stat-value" id="statSitemap">—</div>
+      <div class="stat-sub" id="statSitemapSub">点击下方「预览 Sitemap」刷新</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        线上密钥状态
+      </div>
+      <div class="stat-value" id="statKey" style="font-size:20px;color:var(--muted);">未检测</div>
+      <div class="stat-sub mono" id="statKeyShort" style="font-family:Consolas,monospace;">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        推送目标端点
+      </div>
+      <div class="stat-value" id="statEndpoint" style="font-size:20px;">—</div>
+      <div class="stat-sub" id="statBatchInfo">—</div>
+    </div>
+  </div>
+
+  <!-- Card 1 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="step-num">1</div>
+      <div class="card-title">
+        <h2>站点与密钥配置</h2>
+        <p>域名（含 www 与否）必须与线上主域严格一致，密钥文件已在你的域名下生效</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="field">
+          <label>网站地址</label>
+          <input type="text" id="site_url" placeholder="https://www.example.com">
+        </div>
+        <div class="field">
+          <label>Sitemap 地址</label>
+          <input type="text" id="sitemap_url" placeholder="https://www.example.com/sitemap.xml">
+        </div>
+        <div class="field">
+          <label>IndexNow 密钥</label>
+          <div class="input-group">
+            <input type="text" id="key" class="mono" placeholder="8~128位字母、数字或连字符">
+            <button class="btn-outline" type="button" onclick="copyKey()" title="复制密钥">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <div class="help">密钥相当于提交凭证，请勿公开泄露</div>
+        </div>
+        <div class="field">
+          <label>推送端点</label>
+          <select id="endpoint">
+            <option value="https://api.indexnow.org/indexnow">IndexNow 全局端点（自动共享给各搜索引擎）</option>
+            <option value="https://www.bing.com/indexnow">Bing 专用端点（仅推送至 Bing）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>密钥文件 URL（可选）</label>
+          <input type="text" id="key_location" class="mono" placeholder="留空自动使用 根目录/密钥.txt">
+        </div>
+        <div class="field">
+          <label>批次大小（个/批）与间隔（秒）</label>
+          <div class="input-group">
+            <input type="number" id="batch_size" min="1" max="10000">
+            <input type="number" id="request_interval" min="0" step="0.5">
+          </div>
+          <div class="help">最大 10,000 个/批；间隔可降低触发限流的概率</div>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <b>校验 HTTPS 证书</b>
+          <span class="sub">已内置兼容 Windows 系统证书库；若本机代理仍拦截 SSL 可关闭</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="verify_ssl" checked><span class="slider"></span></label>
+      </div>
+
+      <div class="btns">
+        <button class="btn-primary" id="saveBtn" onclick="withLoading(this, ()=>saveCfg(false))">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          保存配置
+        </button>
+        <button class="btn-outline" onclick="genKey()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          更换新密钥
+        </button>
+        <a class="btn-a btn-dark" href="/api/download-key">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下载密钥文件 (.txt)
+        </a>
+      </div>
+      <div id="cfgMsg"></div>
+
+      <details class="guide">
+        <summary>查看密钥文件放置与更换说明</summary>
+        <ol class="steps">
+          <li>密钥文件名必须是 <code>&lt;密钥&gt;.txt</code>（上面「下载密钥文件」得到的文件名已自动命名好），内容仅为密钥本身。</li>
+          <li>上传到网站根目录，使 <code>https://你的域名/&lt;密钥&gt;.txt</code> 能直接打开且只显示密钥；若放在子目录，请在上方填写完整的「密钥文件 URL」。</li>
+          <li><b>非必要不要更换密钥</b>：更换后必须重新上传新的 .txt 文件，否则 Bing 会拒绝提交。</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="step-num">2</div>
+      <div class="card-title">
+        <h2>环境与收录检查</h2>
+        <p>确认搜索引擎能正常读取密钥文件，并查看本次增量推送将包含哪些页面</p>
+      </div>
+    </div>
+    <div class="card-body" style="padding-top:18px;">
+      <div class="btns" style="margin-top:0;">
+        <button class="btn-soft btn-lg" onclick="withLoading(this, checkKey)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+          检测线上密钥文件
+        </button>
+        <button class="btn-soft btn-lg" onclick="withLoading(this, previewSitemap)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          抓取并预览 Sitemap
+        </button>
+      </div>
+      <div id="checkResult"></div>
+      <div id="previewResult"></div>
+    </div>
+  </div>
+
+  <!-- Card 3 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="step-num">3</div>
+      <div class="card-title">
+        <h2>提交 URL 到搜索引擎</h2>
+        <p>增量模式只发送新增或 lastmod 变化的页面，避免重复推送相同页面</p>
+      </div>
+      <div class="done-tag" id="stateTag" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        本地状态已同步
+      </div>
+    </div>
+    <div class="card-body" style="padding-top:18px;">
+      <div class="btns" style="margin-top:0;" id="pushActionBtns">
+        <button class="btn-green btn-lg" onclick="startPushFlow('changed', false)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          推送新增 / 变更 URL
+        </button>
+        <button class="btn-outline btn-lg" onclick="startPushFlow('all', false)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          全量推送 Sitemap
+        </button>
+        <button class="btn-outline btn-lg" onclick="startPushFlow('changed', true)">预演（不实际发送）</button>
+      </div>
+
+      <div class="limit-row">
+        <label>单次最多提交条数</label>
+        <input type="number" id="push_limit" min="0" value="0">
+        <span>0 表示不限制；工具会按批次大小自动拆分并间隔发送。返回 200 / 202 均表示已被搜索引擎接收。</span>
+      </div>
+
+      <!-- Real-time progress panel -->
+      <div class="prog-card" id="pushProgress">
+        <div class="prog-head">
+          <div class="prog-title" id="progTitleWrap"><span class="pulse" id="progPulse"></span><span id="progTitle">准备中...</span></div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <button id="cancelPushBtn" class="btn-outline" style="padding:5px 12px;font-size:12px;" onclick="cancelPush()">取消推送</button>
+            <span class="prog-pct" id="progPct">0%</span>
+          </div>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="progBar"></div></div>
+        <div class="prog-metrics">
+          <span>已处理 <b id="progProcessed">0</b> / <b id="progTotal">—</b></span>
+          <span>成功 <b class="c-ok" id="progOk">0</b></span>
+          <span>失败 <b class="c-err" id="progFail">0</b></span>
+          <span>批次 <b id="progBatch">0 / 0</b></span>
+          <span>耗时 <b id="progElapsed">0s</b></span>
+        </div>
+        <div class="prog-feed" id="progFeed" style="display:none;"></div>
+      </div>
+
+      <div class="section-divider">或者手动指定 URL（支持推送已删除页面的旧地址）</div>
+      <textarea id="manualUrls" placeholder="每行粘贴一个完整的页面 URL，例如：&#10;https://www.example.com/products/new-product.html&#10;https://www.example.com/news/latest-article.html"></textarea>
+      <div class="btns" style="margin-top:12px;justify-content:space-between;">
+        <button class="btn-primary" id="manualPushBtn" onclick="startPushFlow('manual', false)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          推送上方指定 URL
+        </button>
+        <span class="badge-soft" id="manualCount">共 0 行</span>
+      </div>
+
+      <div id="pushResult"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+const ICON_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+const ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  $('toastWrap').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 2600);
+}
+
+async function api(path, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body !== null) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return await r.json();
+}
+
+async function withLoading(btn, fn) {
+  if (!btn || btn.disabled) return;
+  const old = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>处理中...';
+  try {
+    await fn();
+  } catch (e) {
+    toast('操作失败：' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = old;
+  }
+}
+
+function updateEndpointStats(c) {
+  const isBing = c.endpoint.indexOf('bing.com') !== -1;
+  $('statEndpoint').textContent = isBing ? 'Bing 专用' : '全局共享';
+  $('statEndpoint').title = c.endpoint;
+  $('statBatchInfo').textContent = `每批 ${fmt(c.batch_size)} 个 · 间隔 ${c.request_interval}s`;
+  try { $('heroHost').textContent = new URL(c.site_url).host; } catch (_) { $('heroHost').textContent = c.site_url || '—'; }
+  if (c.key) $('statKeyShort').textContent = c.key.slice(0, 8) + '…' + c.key.slice(-6);
+}
+
+async function loadCfg() {
+  const d = await api('/api/config');
+  const c = d.config;
+  ['site_url', 'sitemap_url', 'key', 'endpoint', 'key_location', 'batch_size', 'request_interval'].forEach(k => {
+    if (c[k] !== undefined) $(k).value = c[k];
+  });
+  $('verify_ssl').checked = c.verify_ssl !== false;
+  $('statKnown').textContent = fmt(d.known_urls);
+  $('statLastPush').textContent = d.updated_at ? ('最近推送：' + d.updated_at.slice(0, 16)) : '尚未推送';
+  if (d.known_urls > 0) $('stateTag').style.display = 'inline-flex';
+  updateEndpointStats(c);
+}
+
+function readCfgBody() {
+  const body = {};
+  ['site_url', 'sitemap_url', 'key', 'endpoint', 'key_location', 'batch_size', 'request_interval'].forEach(k => body[k] = $(k).value);
+  body.verify_ssl = $('verify_ssl').checked;
+  return body;
+}
+
+function copyKey() {
+  const val = $('key').value.trim();
+  if (!val) return;
+  navigator.clipboard.writeText(val).then(() => toast('密钥已复制到剪贴板'), () => toast('复制失败，请手动选中复制'));
+}
+
+async function saveCfg(silent = false) {
+  const d = await api('/api/config', 'POST', readCfgBody());
+  $('cfgMsg').innerHTML = `<div class="panel ${d.ok ? 'panel-ok' : 'panel-err'}" style="margin-top:12px;">
+    <div class="panel-title">${d.ok ? ICON_OK : ICON_ERR}${esc(d.message)}</div></div>`;
+  if (d.ok) { toast('配置已保存'); updateEndpointStats(Object.assign(readCfgBody(), {})); }
+  return d.ok;
+}
+
+async function genKey() {
+  if (!confirm('更换密钥后，必须重新下载并把新的 .txt 文件上传到网站根目录，否则推送会被拒绝。\n\n确定要更换密钥吗？')) return;
+  const d = await api('/api/generate-key', 'POST');
+  $('key').value = d.key;
+  $('key_location').value = '';
+  await saveCfg(true);
+  setKeyStat(false, null);
+  toast('已生成并保存新密钥，请下载新密钥文件上传');
+}
+
+function setKeyStat(ok, text) {
+  const el = $('statKey');
+  if (ok === null) {
+    el.textContent = text || '未检测';
+    el.style.color = 'var(--muted)';
+  } else if (ok) {
+    el.textContent = text || '验证通过';
+    el.style.color = 'var(--ok)';
+  } else {
+    el.textContent = text || '未通过';
+    el.style.color = 'var(--err)';
+  }
+}
+
+async function checkKey() {
+  await saveCfg(true);
+  $('checkResult').innerHTML = '<div class="panel panel-info">正在请求线上密钥文件，请稍候...</div>';
+  setKeyStat(null, '检测中…');
+  const d = await api('/api/check-key', 'POST');
+  setKeyStat(d.ok);
+  $('checkResult').innerHTML = `
+    <div class="panel ${d.ok ? 'panel-ok' : 'panel-err'}">
+      <div class="panel-title">${d.ok ? ICON_OK : ICON_ERR}${esc(d.message)}</div>
+      <div style="font-size:12.5px;margin-top:4px;">检测地址：<code>${esc(d.key_url)}</code></div>
+      <ul class="check-list">${(d.checks || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+    </div>`;
+}
+
+async function previewSitemap() {
+  await saveCfg(true);
+  $('previewResult').innerHTML = '<div class="panel panel-info">正在抓取并解析 Sitemap，请稍候...</div>';
+  const d = await api('/api/preview', 'POST');
+  if (!d.ok) {
+    $('previewResult').innerHTML = `<div class="panel panel-err"><div class="panel-title">${ICON_ERR}${esc(d.message)}</div></div>`;
+    return;
+  }
+  $('statSitemap').textContent = fmt(d.total);
+  $('statSitemapSub').textContent = `读取 ${d.meta.sitemaps_read} 个子 sitemap`;
+  const cls = (d.new_count + d.changed_count) === 0 ? 'panel-info' : 'panel-ok';
+  let extra = '';
+  if (!d.meta.has_lastmod) extra += `<div class="panel panel-warn" style="margin-top:10px;"><div class="panel-title">${ICON_WARN}Sitemap 未提供 lastmod</div>增量模式无法自动感知老页面修改，修改旧页时请用「手动指定 URL」推送。</div>`;
+  if (d.meta.skipped_external) extra += `<div style="margin-top:8px;color:var(--warn);font-size:12.5px;">已跳过 ${d.meta.skipped_external} 个非本站域名 URL，请检查网站地址是否应带 www。</div>`;
+  if (d.meta.sitemaps_failed > 0) extra += `<div class="panel panel-warn" style="margin-top:10px;"><div class="panel-title">${ICON_WARN}有 ${d.meta.sitemaps_failed} 个子 Sitemap 读取失败（已自动跳过并保留其余结果）</div><div style="font-size:12px;margin-top:4px;">${(d.meta.errors || []).slice(0, 5).map(esc).join('<br>')}</div></div>`;
+  $('previewResult').innerHTML = `
+    <div class="panel ${cls}">
+      <div class="panel-title">${ICON_OK}Sitemap 解析完成</div>
+      <div style="font-size:12.5px;opacity:.85;">${(d.new_count + d.changed_count) === 0 ? '当前没有新增或变更页面，增量推送将不会重复发送。' : '存在待推送的新增或变更页面，可前往下方推送。'}</div>
+      <div class="chips">
+        <div class="chip"><b>${fmt(d.total)}</b>Sitemap 页面总数</div>
+        <div class="chip"><b style="color:var(--primary);">${fmt(d.new_count)}</b>新增 URL</div>
+        <div class="chip"><b style="color:var(--warn);">${fmt(d.changed_count)}</b>变更 URL</div>
+      </div>
+      <div style="font-size:12.5px;font-weight:600;margin-top:6px;">URL 样例（前 ${d.samples.length} 个，点击可预览页面）</div>
+      <div class="url-list">${d.samples.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join('')}</div>
+    </div>`;
+  $('previewResult').insertAdjacentHTML('beforeend', extra);
+}
+
+let pollTimer = null;
+
+function fmtElapsed(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  if (sec < 60) return sec + 's';
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + 'm ' + String(s).padStart(2, '0') + 's';
+}
+
+function setPushButtons(enabled) {
+  document.querySelectorAll('#pushActionBtns button, #manualPushBtn').forEach(b => b.disabled = !enabled);
+}
+
+async function startPushFlow(mode, dry) {
+  if (mode === 'all' && !dry) {
+    const lim = parseInt($('push_limit').value || '0', 10);
+    if (lim === 0 && !confirm('确定要全量推送 Sitemap 中的全部 URL 吗？\n日常维护建议使用「增量推送」避免触发 Bing 每日配额限制。')) return;
+  }
+  if (mode === 'manual' && !$('manualUrls').value.trim()) {
+    toast('请先在文本框中粘贴要提交的 URL');
+    return;
+  }
+  const d = await api('/api/push/start', 'POST', {
+    mode, dry_run: !!dry,
+    limit: parseInt($('push_limit').value || '0', 10),
+    urls: $('manualUrls').value
+  });
+  if (!d.ok) {
+    toast(d.message || '启动任务失败');
+    return;
+  }
+  $('pushResult').innerHTML = '';
+  setPushButtons(false);
+  $('pushProgress').classList.add('show');
+  renderProgress(await api('/api/push/status'));
+  pollPushStatus();
+  if (mode === 'all' || mode === 'manual' || $('push_limit').value !== '0') {
+    $('pushProgress').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+async function pollPushStatus() {
+  clearTimeout(pollTimer);
+  try {
+    const j = await api('/api/push/status');
+    renderProgress(j);
+    if (j.running) {
+      pollTimer = setTimeout(pollPushStatus, 600);
+      return;
+    }
+    finishPushUI(j);
+  } catch (e) {
+    pollTimer = setTimeout(pollPushStatus, 1500);
+  }
+}
+
+function renderProgress(j) {
+  const bar = $('progBar');
+  const pulse = $('progPulse');
+  bar.classList.remove('indet', 'done-ok', 'done-warn', 'done-err');
+  pulse.className = 'pulse';
+
+  if (j.phase === 'fetching' || j.phase === 'preparing') {
+    $('progPct').textContent = '--%';
+    bar.classList.add('indet');
+    bar.style.width = '38%';
+    $('progTitle').textContent = j.last_message || '正在准备...';
+  } else {
+    const pct = Math.min(100, Math.max(0, Number(j.percent || 0)));
+    $('progPct').textContent = pct.toFixed(pct === 100 || pct === 0 ? 0 : 1) + '%';
+    bar.style.width = pct + '%';
+    $('progTitle').textContent = j.running ? ('正在提交：' + (j.last_message || '')) : (j.last_message || '推送完成');
+    if (!j.running) {
+      pulse.classList.add(j.result && j.result.cancelled ? 'stop' : ((j.error || (j.result && j.result.failed_urls > 0)) ? 'err' : 'done'));
+      bar.classList.add(j.result && j.result.cancelled ? 'done-warn' : ((j.error || (j.result && j.result.failed_urls > 0)) ? 'done-err' : 'done-ok'));
+    }
+  }
+
+  $('progProcessed').textContent = fmt(j.processed);
+  $('progTotal').textContent = j.total ? fmt(j.total) : (j.phase === 'done' ? '0' : '—');
+  $('progOk').textContent = fmt(j.succeeded_urls);
+  $('progFail').textContent = fmt(j.failed_urls);
+  $('progBatch').textContent = `${j.batches_done || 0} / ${j.batches_total || 0}`;
+  $('progElapsed').textContent = fmtElapsed(j.elapsed);
+  $('cancelPushBtn').style.display = j.running ? 'inline-flex' : 'none';
+
+  const evs = (j.events || []).slice(-6);
+  const feed = $('progFeed');
+  if (evs.length) {
+    feed.style.display = 'block';
+    feed.innerHTML = evs.map(e => `<div class="prog-feed-row"><i style="background:${e.ok ? '#22c55e' : '#ef4444'};"></i><span>${esc(e.text)}</span></div>`).join('');
+    feed.scrollTop = feed.scrollHeight;
+  } else {
+    feed.style.display = 'none';
+  }
+}
+
+function finishPushUI(j) {
+  setPushButtons(true);
+  if (j.error) {
+    $('pushResult').innerHTML = `<div class="panel panel-err"><div class="panel-title">${ICON_ERR}推送出错：${esc(j.error)}</div></div>`;
+    toast('推送失败：' + j.error);
+    return;
+  }
+  const d = j.result;
+  if (!d) return;
+  renderPushResult(d);
+  loadCfg();
+  if (d.cancelled) toast('已取消推送（已完成部分已记录）');
+  else toast(d.dry_run ? '预演完成' : (d.failed_urls === 0 ? `成功推送 ${fmt(d.succeeded_urls)} 个 URL` : '推送结束，部分批次失败'));
+}
+
+async function cancelPush() {
+  const r = await api('/api/push/cancel', 'POST', {});
+  if (r.ok) {
+    $('progTitle').textContent = '正在取消（等待当前批次结束）...';
+    $('cancelPushBtn').style.display = 'none';
+    toast('已发送取消请求，当前批次完成后停止');
+  }
+}
+
+function renderPushResult(d) {
+  const okAll = d.failed_urls === 0 && !d.cancelled;
+  const panelCls = d.cancelled ? 'panel-warn' : (okAll ? 'panel-ok' : 'panel-err');
+  let statusCls = s => s === 'DRY-RUN' ? 'st-dry' : (s === 202 ? 'st-202' : ((s === 200) ? 'st-ok' : 'st-fail'));
+  const rows = d.batches.map(b => `<tr>
+    <td>#${b.batch}</td><td>${fmt(b.count)}</td>
+    <td><span class="status-pill ${statusCls(b.status)}">${esc(b.status)}</span></td>
+    <td>${esc(b.message)}${b.detail ? ' · ' + esc(b.detail) : ''}</td>
+  </tr>`).join('');
+  const title = d.cancelled ? '已手动取消（已完成批次已记入推送记录）' : (d.dry_run ? '预演完成（未实际发送请求）' : (okAll ? '推送全部成功' : '推送完成（部分失败）'));
+  $('pushResult').innerHTML = `
+    <div class="panel ${panelCls}">
+      <div class="panel-title">${okAll ? ICON_OK : ICON_WARN}${title} <span style="font-weight:400;font-size:12.5px;opacity:.8;">（${esc(d.mode)} · ${esc(d.finished_at.slice(11))}）</span></div>
+      <div class="summary-grid">
+        <div class="sum-box"><div class="n">${fmt(d.total)}</div><div class="t">本次目标 URL 数</div></div>
+        <div class="sum-box"><div class="n" style="color:var(--ok);">${fmt(d.succeeded_urls)}</div><div class="t">成功提交</div></div>
+        <div class="sum-box"><div class="n" style="color:${d.failed_urls ? 'var(--err)' : 'var(--muted)'};">${fmt(d.failed_urls)}</div><div class="t">失败数量</div></div>
+      </div>
+      ${d.invalid_count ? `<div style="font-size:12.5px;margin-bottom:8px;">${d.invalid_count} 个 URL 因域名与网站地址不一致被跳过（示例：<code>${esc(d.invalid_urls[0])}</code>）</div>` : ''}
+      ${d.stopped_early ? `<div style="color:var(--err);font-weight:600;margin-bottom:8px;">检测到密钥或参数错误（400/403/422），已自动停止后续批次，请先检查密钥配置。</div>` : ''}
+      ${d.rate_limited ? `<div style="font-size:12.5px;color:var(--warn);margin-bottom:8px;font-weight:600;">本次触发过搜索引擎 429 限流，自适应退避已将批次间隔最高调整至 ${esc(d.max_interval_used)} 秒，未成功的批次下次增量会自动重推。</div>` : ''}
+      ${(d.meta && d.meta.sitemaps_failed > 0) ? `<div style="font-size:12.5px;color:var(--warn);margin-bottom:8px;">注意：有 ${d.meta.sitemaps_failed} 个子 Sitemap 抓取失败已跳过，下次运行会重新抓取。</div>` : ''}
+      ${rows ? `<div class="tbl-wrap"><table><thead><tr><th style="width:70px;">批次</th><th style="width:90px;">URL 数</th><th style="width:100px;">HTTP 状态</th><th>结果说明</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div style="font-size:12.5px;color:var(--muted);">本次没有需要提交的 URL。</div>'}
+    </div>`;
+}
+
+async function checkResumeJob() {
+  try {
+    const j = await api('/api/push/status');
+    if (j && j.running) {
+      setPushButtons(false);
+      $('pushProgress').classList.add('show');
+      renderProgress(j);
+      pollPushStatus();
+    }
+  } catch (_) {}
+}
+
+$('manualUrls').addEventListener('input', e => {
+  const v = e.target.value.split('\n').filter(l => l.trim()).length;
+  $('manualCount').textContent = `共 ${v} 行有效 URL`;
+});
+$('endpoint').addEventListener('change', () => updateEndpointStats(readCfgBody()));
+loadCfg().catch(e => toast('加载配置失败：' + e.message));
+checkResumeJob();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "site_url": "https://www.example.com",
+  "sitemap_url": "https://www.example.com/sitemap.xml",
+  "key": "",
+  "key_location": "",
+  "endpoint": "https://api.indexnow.org/indexnow",
+  "batch_size": 1000,
+  "request_interval": 1.0,
+  "timeout": 25,
+  "max_retries": 3,
+  "verify_ssl": true,
+  "sitemap_workers": 4,
+  "key_grace_seconds": 12,
+  "key_grace_retries": 2,
+  "exclude_patterns": []
+}
