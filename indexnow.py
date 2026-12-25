@@ -958,6 +958,7 @@ def make_handler():
                 body = self._read_body()
                 cfg = load_config()
                 if parsed.path == "/api/config":
+                    lang = body.pop("lang", "zh")
                     merged = dict(cfg)
                     merged.update(body)
                     merged["site_url"] = normalize_site_url(merged["site_url"])
@@ -968,7 +969,9 @@ def make_handler():
                     merged["request_interval"] = max(0.0, float(merged.get("request_interval") or 0))
                     save_config(merged)
                     write_key_file(merged["key"])
-                    self._send_json({"ok": True, "message": "配置已保存，密钥文件已生成到 key_files 目录。"})
+                    self._send_json({"ok": True, "message": _bi(lang,
+                        "配置已保存，密钥文件已生成到 key_files 目录。",
+                        "Configuration saved. Key file generated in the key_files directory.")})
 
                 elif parsed.path == "/api/generate-key":
                     key = generate_key()

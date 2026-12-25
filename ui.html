@@ -682,6 +682,7 @@ function readCfgBody() {
   const body = {};
   ['site_url', 'sitemap_url', 'key', 'endpoint', 'key_location', 'batch_size', 'request_interval'].forEach(k => body[k] = $(k).value);
   body.verify_ssl = $('verify_ssl').checked;
+  body.lang = currentLang;
   return body;
 }
 
