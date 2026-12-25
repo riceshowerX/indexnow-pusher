@@ -316,6 +316,15 @@ class IndexNowTest(unittest.TestCase):
             httpd.shutdown()
             httpd.server_close()
 
+    def test_i18n_english_and_chinese(self):
+        self.assertIn("Accepted", ix.describe_status(200, "en"))
+        self.assertIn("已接收", ix.describe_status(200, "zh"))
+        s_en = ix.run_push(self.cfg, explicit_urls=[f"{self.base}/en-1"], dry_run=True, lang="en")
+        self.assertEqual(s_en["mode"], "Manual URLs")
+        self.assertIn("Dry run", s_en["batches"][0]["message"])
+        s_zh = ix.run_push(self.cfg, explicit_urls=[f"{self.base}/zh-1"], dry_run=True, lang="zh")
+        self.assertEqual(s_zh["mode"], "指定 URL")
+
     def test_ui_endpoints_smoke(self):
         httpd = ThreadingHTTPServer(("127.0.0.1", 0), ix.make_handler())
         t = threading.Thread(target=httpd.serve_forever, daemon=True)

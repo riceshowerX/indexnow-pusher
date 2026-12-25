@@ -108,9 +108,12 @@ flowchart LR
 
 ## Screenshots
 
-![indexnow-pusher Web Dashboard](docs/assets/screenshot.png)
+<p>
+  <img src="docs/assets/screenshot.png" alt="indexnow-pusher Web Dashboard — English UI" width="49%">
+  <img src="docs/assets/screenshot_zh.png" alt="indexnow-pusher Web Dashboard — 中文界面" width="49%">
+</p>
 
-> *The Web dashboard uses a clean Chinese-first UI. Every configuration field, parameter, and action is documented side-by-side in this README. English i18n for the UI is on the [Roadmap](#roadmap).*
+> *The dashboard includes a built-in **中文 / English** switcher in the top-right corner. Your language choice is saved locally (`localStorage`) and defaults to your browser language on first visit.*
 
 ---
 
@@ -118,7 +121,7 @@ flowchart LR
 
 | Area | Highlights |
 |---|---|
-| **Local Web Dashboard** | Step-by-step cards, live metrics, **real-time progress bar** (percent, URLs done/ok/failed, current batch, elapsed time, live batch feed), **cancel mid-run**, automatic resume of progress display after browser refresh, and protection against duplicate concurrent runs. |
+| **Local Web Dashboard** | **Built-in 中文 / English language switch** (instant toggle, preference saved locally, auto-detects browser language), step-by-step cards, live metrics, **real-time progress bar** (percent, URLs done/ok/failed, current batch, elapsed time, live batch feed), **cancel mid-run**, automatic resume of progress display after browser refresh, and protection against duplicate concurrent runs. |
 | **Smart Incremental Sync** | Tracks `URL → lastmod` in `state.json`. Normalizes W3C/ISO-8601 dates to UTC timestamps to avoid false changes from formatting differences. Prioritizes **new URLs first, then most-recently modified URLs** when limits are set. |
 | **Strict Delivery Accounting** | Only batches returning `200` or `202` are saved to `state.json`. Partial failures, cancellations, or network outages never cause missed retries. |
 | **Resilient Sitemap Parser** | Recursive `<sitemapindex>` traversal, `.xml.gz` support, namespace-aware extraction (ignores `<image:loc>`), concurrent fetching (`sitemap_workers`), exact-host filtering, fragment stripping, and regex `exclude_patterns`. Broken sub-sitemaps are skipped with warnings. |
@@ -316,7 +319,7 @@ Run the test suite from the repository root:
 python -m unittest discover -s tests -v
 ```
 
-- **13 unit and integration tests** cover: key generation/validation, UTF-8 key file checks, online key verification (200, wrong content, 404), recursive Sitemap parsing (index, namespaces, image-tag exclusion, `.xml.gz`), partial sub-sitemap failures, `lastmod` timestamp normalization, priority ordering with limits, strict failed-batch non-recording, mid-run cancellation, asynchronous progress-job endpoints, and Web UI smoke tests.
+- **14 unit and integration tests** cover: key generation/validation, UTF-8 key file checks, online key verification (200, wrong content, 404), recursive Sitemap parsing (index, namespaces, image-tag exclusion, `.xml.gz`), partial sub-sitemap failures, `lastmod` timestamp normalization, priority ordering with limits, strict failed-batch non-recording, mid-run cancellation, asynchronous progress-job endpoints, English/Chinese i18n backend responses, and Web UI smoke tests.
 - All HTTP tests run against **local mock servers on `127.0.0.1`** — no test ever contacts real websites or search engines.
 - Continuous Integration runs automatically on every push and pull request across **Ubuntu and Windows × Python 3.10 / 3.13** via [GitHub Actions](.github/workflows/tests.yml).
 
@@ -364,7 +367,6 @@ Yes. Pushes run in a background worker on the server. When you reload the page, 
 
 Planned improvements (contributions welcome!):
 
-- [ ] **Web UI i18n toggle** (English / 简体中文 switch inside the dashboard).
 - [ ] **Optional content-hash mode** for sites whose Sitemaps lack `<lastmod>` (rate-limited, opt-in page sampling).
 - [ ] **Single-file executable builds** (Windows `.exe` / macOS binary via CI release artifacts) for users without Python.
 - [ ] **Docker image** for server-side cron deployments.
@@ -411,7 +413,7 @@ IndexNow 官方协议不管你的网站用什么程序搭建，只看两件事�
 
 ## 功能亮点
 
-- **现代化本地网页界面**：三步卡片式操作、统计卡片、**实时进度条**（百分比、成功/失败数、当前批次、耗时、批次滚动日志）、**中途取消推送**、刷新浏览器后自动恢复进度条、防止重复启动任务。服务只绑定 `127.0.0.1`，局域网内其他人无法访问。
+- **现代化本地网页界面**：内置**「中文 / English」一键切换**（右上角即时切换，自动记忆语言偏好，首次打开跟随浏览器语言），三步卡片式操作、统计卡片、**实时进度条**（百分比、成功/失败数、当前批次、耗时、批次滚动日志）、**中途取消推送**、刷新浏览器后自动恢复进度条、防止重复启动任务。服务只绑定 `127.0.0.1`，局域网内其他人无法访问。
 - **智能增量去重**：`lastmod` 自动归一化为时间戳再比较（格式或时区写法变化不会造成假变更）；限量推送时**先推全新页面，再按修改时间从新到旧推变更页面**。
 - **严格记账与自动补推**：只有返回 `200` / `202` 的批次才写入 `state.json`；失败、限流、未发送或被取消的 URL 下次运行自动补推，绝不漏推。
 - **健壮的 Sitemap 解析**：支持嵌套 `sitemapindex`、`.xml.gz` 压缩、多线程并发抓取，自动排除图片地址与非本域名 URL；个别子 sitemap 挂了只告警跳过，不影响其他页面。

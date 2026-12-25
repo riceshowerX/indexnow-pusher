@@ -6,25 +6,11 @@
 <title>IndexNow 推送工作台</title>
 <style>
   :root {
-    --bg: #f4f6fb;
-    --card: #ffffff;
-    --text: #0f172a;
-    --text-2: #334155;
-    --muted: #64748b;
-    --border: #e6eaf2;
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --primary-soft: #eff6ff;
-    --indigo: #4f46e5;
-    --ok: #16a34a;
-    --ok-bg: #f0fdf4;
-    --ok-border: #bbf7d0;
-    --warn: #b45309;
-    --warn-bg: #fffbeb;
-    --warn-border: #fde68a;
-    --err: #dc2626;
-    --err-bg: #fef2f2;
-    --err-border: #fecaca;
+    --bg: #f4f6fb; --card: #ffffff; --text: #0f172a; --text-2: #334155; --muted: #64748b;
+    --border: #e6eaf2; --primary: #2563eb; --primary-dark: #1d4ed8; --primary-soft: #eff6ff;
+    --indigo: #4f46e5; --ok: #16a34a; --ok-bg: #f0fdf4; --ok-border: #bbf7d0;
+    --warn: #b45309; --warn-bg: #fffbeb; --warn-border: #fde68a;
+    --err: #dc2626; --err-bg: #fef2f2; --err-border: #fecaca;
     --radius: 16px;
     --shadow: 0 1px 2px rgba(15, 23, 42, .03), 0 6px 24px -8px rgba(15, 23, 42, .06);
   }
@@ -33,97 +19,60 @@
   body {
     margin: 0;
     font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-    background:
-      radial-gradient(1100px 380px at 85% -120px, rgba(37, 99, 235, .10), transparent 65%),
-      var(--bg);
-    color: var(--text);
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
+    background: radial-gradient(1100px 380px at 85% -120px, rgba(37, 99, 235, .10), transparent 65%), var(--bg);
+    color: var(--text); line-height: 1.55; -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 22px 64px; }
 
-  /* Hero */
   .hero {
-    position: relative; overflow: hidden;
-    border-radius: 20px; padding: 30px 34px;
+    position: relative; overflow: hidden; border-radius: 20px; padding: 30px 34px;
     background: linear-gradient(125deg, #172554 0%, #1d4ed8 52%, #4f46e5 100%);
     color: #fff; box-shadow: 0 14px 36px -14px rgba(37, 99, 235, .45);
     display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
   }
-  .hero::after {
-    content: ""; position: absolute; right: -60px; top: -80px; width: 280px; height: 280px;
-    border-radius: 50%; background: rgba(255,255,255,.07); pointer-events: none;
-  }
-  .hero-eyebrow {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18);
-    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .3px;
-  }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255,255,255,.07); pointer-events: none; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18); padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .3px; }
   .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.2); }
   .hero h1 { margin: 12px 0 8px; font-size: 27px; font-weight: 700; letter-spacing: -.4px; }
-  .hero p { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; max-width: 620px; }
-  .hero-right { text-align: right; position: relative; z-index: 1; }
-  .hero-host {
-    display: inline-block; background: rgba(15, 23, 42, .24); backdrop-filter: blur(6px);
-    border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 8px 14px;
-    font-family: Consolas, Monaco, monospace; font-size: 13px; color: #e0ecff; word-break: break-all;
-  }
+  .hero p { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; max-width: 640px; }
+  .hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; position: relative; z-index: 1; }
+  .hero-host { display: inline-block; background: rgba(15, 23, 42, .24); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 7px 13px; font-family: Consolas, Monaco, monospace; font-size: 12.5px; color: #e0ecff; word-break: break-all; }
 
-  /* Stats */
+  .lang-switch { display: inline-flex; background: rgba(15,23,42,.28); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 3px; gap: 3px; }
+  .lang-btn { background: transparent; color: rgba(255,255,255,.85); border-radius: 999px; padding: 6px 15px; font-size: 12.5px; font-weight: 600; }
+  .lang-btn:hover { filter: none; background: rgba(255,255,255,.12); }
+  .lang-btn.active { background: #ffffff; color: #1e40af; box-shadow: 0 2px 8px rgba(15,23,42,.2); }
+
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0 22px; }
-  .stat {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
-    box-shadow: var(--shadow);
-  }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
   .stat-label { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; font-weight: 500; }
   .stat-label svg { width: 15px; height: 15px; color: var(--primary); }
   .stat-value { font-size: 23px; font-weight: 700; margin-top: 6px; letter-spacing: -.4px; color: var(--text); }
   .stat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Cards */
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden;
-  }
-  .card-head {
-    padding: 20px 24px 16px; display: flex; align-items: center; gap: 12px;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  .step-num {
-    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; font-weight: 700; font-size: 15px;
-    box-shadow: 0 4px 10px -3px rgba(37, 99, 235, .4);
-  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; }
+  .card-head { padding: 20px 24px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #f1f5f9; }
+  .step-num { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 4px 10px -3px rgba(37, 99, 235, .4); }
   .card-title { flex: 1; }
   .card-title h2 { margin: 0; font-size: 16.5px; font-weight: 650; letter-spacing: -.2px; }
   .card-title p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
-  .done-tag {
-    font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-bg);
-    border: 1px solid var(--ok-border); border-radius: 999px; padding: 3px 10px;
-    display: inline-flex; align-items: center; gap: 5px;
-  }
+  .done-tag { font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-border); border-radius: 999px; padding: 3px 10px; display: inline-flex; align-items: center; gap: 5px; }
   .done-tag svg { width: 13px; height: 13px; }
   .card-body { padding: 20px 24px 24px; }
 
-  /* Forms */
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
   .field label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
   .field .help { font-size: 12px; color: var(--muted); margin-top: 5px; }
   input[type="text"], input[type="url"], input[type="number"], select, textarea {
-    width: 100%; padding: 10px 12px; font-size: 14px; color: var(--text);
-    border: 1px solid #d8e0ec; border-radius: 10px; background: #fff; outline: none;
-    transition: border-color .15s, box-shadow .15s; font-family: inherit;
+    width: 100%; padding: 10px 12px; font-size: 14px; color: var(--text); border: 1px solid #d8e0ec; border-radius: 10px;
+    background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; font-family: inherit;
   }
   input.mono { font-family: Consolas, Monaco, monospace; font-size: 13.5px; }
   input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3.5px rgba(37, 99, 235, .12); }
   .input-group { display: flex; gap: 8px; }
   .input-group input { flex: 1; }
 
-  .switch-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    background: #f8fafc; border: 1px solid #eef2f7; border-radius: 12px; padding: 12px 14px; margin-top: 16px;
-  }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
   .switch-row b { font-size: 13px; font-weight: 600; color: var(--text-2); display: block; }
   .switch-row span.sub { font-size: 12px; color: var(--muted); }
   .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; cursor: pointer; }
@@ -133,15 +82,8 @@
   .switch input:checked + .slider { background: var(--primary); }
   .switch input:checked + .slider::before { transform: translateX(18px); }
 
-  /* Buttons */
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
-  button, .btn-a {
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    cursor: pointer; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 600;
-    border: 1px solid transparent; background: #eef2f7; color: var(--text-2);
-    text-decoration: none; transition: background .15s, box-shadow .15s, transform .05s, border-color .15s;
-    font-family: inherit; line-height: 1.3;
-  }
+  button, .btn-a { display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 600; border: 1px solid transparent; background: #eef2f7; color: var(--text-2); text-decoration: none; transition: background .15s, box-shadow .15s, transform .05s, border-color .15s; font-family: inherit; line-height: 1.3; }
   button svg, .btn-a svg { width: 15px; height: 15px; flex-shrink: 0; }
   button:active:not(:disabled), .btn-a:active { transform: translateY(1px); }
   button:hover:not(:disabled), .btn-a:hover { filter: brightness(.97); }
@@ -154,12 +96,10 @@
   .btn-dark { background: #0f172a; color: #fff; }
   .btn-lg { padding: 12px 20px; font-size: 14px; }
 
-  /* Spinner */
   .spin { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: currentColor; border-radius: 50%; animation: sp .7s linear infinite; }
   .btn-outline .spin, .btn-soft .spin { border-color: rgba(37,99,235,.2); border-top-color: var(--primary); }
   @keyframes sp { to { transform: rotate(360deg); } }
 
-  /* Details guide */
   details.guide { margin-top: 18px; border: 1px solid var(--border); background: #fbfcfe; border-radius: 12px; padding: 11px 15px; }
   details.guide summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary-dark); list-style: none; display: flex; align-items: center; justify-content: space-between; }
   details.guide summary::-webkit-details-marker { display: none; }
@@ -168,7 +108,6 @@
   .steps { margin: 12px 0 2px; padding-left: 20px; font-size: 13px; color: var(--text-2); line-height: 1.8; }
   code { background: #f1f5f9; color: #1e40af; padding: 1.5px 6px; border-radius: 5px; font-family: Consolas, Monaco, monospace; font-size: 12.5px; word-break: break-all; }
 
-  /* Alerts & Results */
   .panel { border-radius: 12px; padding: 14px 16px; margin-top: 16px; font-size: 13.5px; border: 1px solid; }
   .panel-ok { background: var(--ok-bg); border-color: var(--ok-border); color: #14532d; }
   .panel-err { background: var(--err-bg); border-color: var(--err-border); color: #7f1d1d; }
@@ -183,12 +122,10 @@
   .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 10px; }
   .chip { background: #fff; border: 1px solid rgba(37,99,235,.16); border-radius: 10px; padding: 8px 13px; font-size: 12px; color: var(--muted); }
   .chip b { display: block; font-size: 18px; color: var(--text); margin-bottom: 1px; }
-
   .url-list { background: rgba(255,255,255,.7); border: 1px solid rgba(148,163,184,.2); border-radius: 10px; padding: 8px 10px; margin-top: 8px; display: grid; gap: 3px; max-height: 190px; overflow: auto; }
   .url-list a { color: #1d4ed8; text-decoration: none; font-family: Consolas, monospace; font-size: 12px; padding: 3px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .url-list a:hover { background: #eff6ff; text-decoration: underline; }
 
-  /* Push result table */
   .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 12px; }
   .sum-box { background: rgba(255,255,255,.78); border-radius: 10px; padding: 10px 14px; }
   .sum-box .n { font-size: 22px; font-weight: 700; line-height: 1.2; }
@@ -212,12 +149,11 @@
   .limit-row input { width: 120px; padding: 7px 10px; }
   .limit-row span { font-size: 12px; color: var(--muted); }
 
-  /* Real-time Progress */
   .prog-card { display: none; margin-top: 16px; border: 1px solid #dbeafe; background: linear-gradient(180deg, #f8fbff, #f1f6ff); border-radius: 14px; padding: 16px 18px; }
   .prog-card.show { display: block; }
   .prog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .prog-title { font-weight: 650; font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 8px; }
-  .prog-title .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulseDot 1.2s ease-in-out infinite; }
+  .prog-title .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulseDot 1.2s ease-in-out infinite; flex-shrink: 0; }
   .prog-title .pulse.done { background: var(--ok); animation: none; }
   .prog-title .pulse.err { background: var(--err); animation: none; }
   .prog-title .pulse.stop { background: var(--warn); animation: none; }
@@ -239,20 +175,15 @@
   .prog-feed-row i { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; font-style: normal; }
 
   .badge-soft { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: #f1f5f9; color: #475569; border-radius: 8px; padding: 4px 10px; font-weight: 500; }
-
-  /* Toast */
   #toastWrap { position: fixed; top: 20px; right: 20px; z-index: 999; display: grid; gap: 8px; }
-  .toast {
-    background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px;
-    box-shadow: 0 10px 28px -8px rgba(15,23,42,.4); animation: slideIn .22s ease-out;
-  }
+  .toast { background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 11px; font-size: 13px; box-shadow: 0 10px 28px -8px rgba(15,23,42,.4); animation: slideIn .22s ease-out; }
   @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
   @media (max-width: 860px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .grid-2 { grid-template-columns: 1fr; }
     .hero { padding: 24px; }
-    .hero-right { text-align: left; }
+    .hero-right { align-items: flex-start; }
     .card-head, .card-body { padding-left: 18px; padding-right: 18px; }
   }
 </style>
@@ -264,11 +195,15 @@
   <!-- Hero -->
   <div class="hero">
     <div>
-      <div class="hero-eyebrow"><span class="dot-live"></span> IndexNow 手动推送工作台</div>
-      <h1>让每一次更新，都快一步被必应收录</h1>
-      <p>无需建站系统内置支持，自动抓取 Sitemap、识别增量变更，通过 IndexNow 协议直接通知 Bing 等搜索引擎。</p>
+      <div class="hero-eyebrow"><span class="dot-live"></span><span data-i18n="heroEyebrow">IndexNow 手动推送工作台</span></div>
+      <h1 data-i18n="heroH1">让每一次更新，都快一步被必应收录</h1>
+      <p data-i18n="heroP">无需建站系统内置支持，自动抓取 Sitemap、识别增量变更，通过 IndexNow 协议直接通知 Bing 等搜索引擎。</p>
     </div>
     <div class="hero-right">
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn" id="langZhBtn" onclick="setLang('zh')">中文</button>
+        <button type="button" class="lang-btn" id="langEnBtn" onclick="setLang('en')">English</button>
+      </div>
       <div class="hero-host" id="heroHost">www.example.com</div>
     </div>
   </div>
@@ -278,31 +213,31 @@
     <div class="stat">
       <div class="stat-label">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        已成功推送记录
+        <span data-i18n="stat1Label">已成功推送记录</span>
       </div>
       <div class="stat-value" id="statKnown">—</div>
-      <div class="stat-sub" id="statLastPush">尚未推送</div>
+      <div class="stat-sub" id="statLastPush">—</div>
     </div>
     <div class="stat">
       <div class="stat-label">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        Sitemap 页面总数
+        <span data-i18n="stat2Label">Sitemap 页面总数</span>
       </div>
       <div class="stat-value" id="statSitemap">—</div>
-      <div class="stat-sub" id="statSitemapSub">点击下方「预览 Sitemap」刷新</div>
+      <div class="stat-sub" id="statSitemapSub">—</div>
     </div>
     <div class="stat">
       <div class="stat-label">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        线上密钥状态
+        <span data-i18n="stat3Label">线上密钥状态</span>
       </div>
-      <div class="stat-value" id="statKey" style="font-size:20px;color:var(--muted);">未检测</div>
-      <div class="stat-sub mono" id="statKeyShort" style="font-family:Consolas,monospace;">—</div>
+      <div class="stat-value" id="statKey" style="font-size:20px;color:var(--muted);">—</div>
+      <div class="stat-sub" id="statKeyShort" style="font-family:Consolas,monospace;">—</div>
     </div>
     <div class="stat">
       <div class="stat-label">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        推送目标端点
+        <span data-i18n="stat4Label">推送目标端点</span>
       </div>
       <div class="stat-value" id="statEndpoint" style="font-size:20px;">—</div>
       <div class="stat-sub" id="statBatchInfo">—</div>
@@ -314,55 +249,55 @@
     <div class="card-head">
       <div class="step-num">1</div>
       <div class="card-title">
-        <h2>站点与密钥配置</h2>
-        <p>域名（含 www 与否）必须与线上主域严格一致，密钥文件已在你的域名下生效</p>
+        <h2 data-i18n="c1Title">站点与密钥配置</h2>
+        <p data-i18n="c1Sub">域名（含 www 与否）必须与线上主域严格一致，密钥文件需放在同一域名下</p>
       </div>
     </div>
     <div class="card-body">
       <div class="grid-2">
         <div class="field">
-          <label>网站地址</label>
-          <input type="text" id="site_url" placeholder="https://www.example.com">
+          <label data-i18n="lblSiteUrl">网站地址</label>
+          <input type="text" id="site_url" data-i18n-placeholder="phSiteUrl" placeholder="https://www.example.com">
         </div>
         <div class="field">
-          <label>Sitemap 地址</label>
-          <input type="text" id="sitemap_url" placeholder="https://www.example.com/sitemap.xml">
+          <label data-i18n="lblSitemap">Sitemap 地址</label>
+          <input type="text" id="sitemap_url" data-i18n-placeholder="phSitemap" placeholder="https://www.example.com/sitemap.xml">
         </div>
         <div class="field">
-          <label>IndexNow 密钥</label>
+          <label data-i18n="lblKey">IndexNow 密钥</label>
           <div class="input-group">
-            <input type="text" id="key" class="mono" placeholder="8~128位字母、数字或连字符">
-            <button class="btn-outline" type="button" onclick="copyKey()" title="复制密钥">
+            <input type="text" id="key" class="mono" data-i18n-placeholder="phKey" placeholder="8~128位字母、数字或连字符">
+            <button class="btn-outline" type="button" onclick="copyKey()" data-i18n-title="copyKeyTitle" title="复制密钥">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </button>
           </div>
-          <div class="help">密钥相当于提交凭证，请勿公开泄露</div>
+          <div class="help" data-i18n="helpKey">密钥相当于提交凭证，请勿公开泄露</div>
         </div>
         <div class="field">
-          <label>推送端点</label>
+          <label data-i18n="lblEndpoint">推送端点</label>
           <select id="endpoint">
-            <option value="https://api.indexnow.org/indexnow">IndexNow 全局端点（自动共享给各搜索引擎）</option>
-            <option value="https://www.bing.com/indexnow">Bing 专用端点（仅推送至 Bing）</option>
+            <option value="https://api.indexnow.org/indexnow" data-i18n="optGlobal">IndexNow 全局端点（自动共享给各搜索引擎）</option>
+            <option value="https://www.bing.com/indexnow" data-i18n="optBing">Bing 专用端点（仅推送至 Bing）</option>
           </select>
         </div>
         <div class="field">
-          <label>密钥文件 URL（可选）</label>
-          <input type="text" id="key_location" class="mono" placeholder="留空自动使用 根目录/密钥.txt">
+          <label data-i18n="lblKeyLoc">密钥文件 URL（可选）</label>
+          <input type="text" id="key_location" class="mono" data-i18n-placeholder="phKeyLoc" placeholder="留空自动使用 根目录/密钥.txt">
         </div>
         <div class="field">
-          <label>批次大小（个/批）与间隔（秒）</label>
+          <label data-i18n="lblBatch">批次大小（个/批）与间隔（秒）</label>
           <div class="input-group">
             <input type="number" id="batch_size" min="1" max="10000">
             <input type="number" id="request_interval" min="0" step="0.5">
           </div>
-          <div class="help">最大 10,000 个/批；间隔可降低触发限流的概率</div>
+          <div class="help" data-i18n="helpBatch">最大 10,000 个/批；间隔可降低触发限流的概率</div>
         </div>
       </div>
 
       <div class="switch-row">
         <div>
-          <b>校验 HTTPS 证书</b>
-          <span class="sub">已内置兼容 Windows 系统证书库；若本机代理仍拦截 SSL 可关闭</span>
+          <b data-i18n="sslTitle">校验 HTTPS 证书</b>
+          <span class="sub" data-i18n="sslSub">已内置兼容 Windows 系统证书库；若本机代理仍拦截 SSL 可关闭</span>
         </div>
         <label class="switch"><input type="checkbox" id="verify_ssl" checked><span class="slider"></span></label>
       </div>
@@ -370,25 +305,25 @@
       <div class="btns">
         <button class="btn-primary" id="saveBtn" onclick="withLoading(this, ()=>saveCfg(false))">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          保存配置
+          <span data-i18n="btnSaveCfg">保存配置</span>
         </button>
         <button class="btn-outline" onclick="genKey()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          更换新密钥
+          <span data-i18n="btnGenKey">更换新密钥</span>
         </button>
         <a class="btn-a btn-dark" href="/api/download-key">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          下载密钥文件 (.txt)
+          <span data-i18n="btnDownload">下载密钥文件 (.txt)</span>
         </a>
       </div>
       <div id="cfgMsg"></div>
 
       <details class="guide">
-        <summary>查看密钥文件放置与更换说明</summary>
+        <summary data-i18n="guideSummary">查看密钥文件放置与更换说明</summary>
         <ol class="steps">
-          <li>密钥文件名必须是 <code>&lt;密钥&gt;.txt</code>（上面「下载密钥文件」得到的文件名已自动命名好），内容仅为密钥本身。</li>
-          <li>上传到网站根目录，使 <code>https://你的域名/&lt;密钥&gt;.txt</code> 能直接打开且只显示密钥；若放在子目录，请在上方填写完整的「密钥文件 URL」。</li>
-          <li><b>非必要不要更换密钥</b>：更换后必须重新上传新的 .txt 文件，否则 Bing 会拒绝提交。</li>
+          <li data-i18n-html="guide1"></li>
+          <li data-i18n-html="guide2"></li>
+          <li data-i18n-html="guide3"></li>
         </ol>
       </details>
     </div>
@@ -399,19 +334,19 @@
     <div class="card-head">
       <div class="step-num">2</div>
       <div class="card-title">
-        <h2>环境与收录检查</h2>
-        <p>确认搜索引擎能正常读取密钥文件，并查看本次增量推送将包含哪些页面</p>
+        <h2 data-i18n="c2Title">环境与收录检查</h2>
+        <p data-i18n="c2Sub">确认搜索引擎能正常读取密钥文件，并查看本次增量推送将包含哪些页面</p>
       </div>
     </div>
     <div class="card-body" style="padding-top:18px;">
       <div class="btns" style="margin-top:0;">
         <button class="btn-soft btn-lg" onclick="withLoading(this, checkKey)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          检测线上密钥文件
+          <span data-i18n="btnCheckKey">检测线上密钥文件</span>
         </button>
         <button class="btn-soft btn-lg" onclick="withLoading(this, previewSitemap)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          抓取并预览 Sitemap
+          <span data-i18n="btnPreview">抓取并预览 Sitemap</span>
         </button>
       </div>
       <div id="checkResult"></div>
@@ -424,61 +359,60 @@
     <div class="card-head">
       <div class="step-num">3</div>
       <div class="card-title">
-        <h2>提交 URL 到搜索引擎</h2>
-        <p>增量模式只发送新增或 lastmod 变化的页面，避免重复推送相同页面</p>
+        <h2 data-i18n="c3Title">提交 URL 到搜索引擎</h2>
+        <p data-i18n="c3Sub">增量模式只发送新增或 lastmod 变化的页面，避免重复推送相同页面</p>
       </div>
       <div class="done-tag" id="stateTag" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        本地状态已同步
+        <span data-i18n="stateTagText">本地状态已同步</span>
       </div>
     </div>
     <div class="card-body" style="padding-top:18px;">
       <div class="btns" style="margin-top:0;" id="pushActionBtns">
         <button class="btn-green btn-lg" onclick="startPushFlow('changed', false)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          推送新增 / 变更 URL
+          <span data-i18n="btnPushInc">推送新增 / 变更 URL</span>
         </button>
         <button class="btn-outline btn-lg" onclick="startPushFlow('all', false)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          全量推送 Sitemap
+          <span data-i18n="btnPushAll">全量推送 Sitemap</span>
         </button>
-        <button class="btn-outline btn-lg" onclick="startPushFlow('changed', true)">预演（不实际发送）</button>
+        <button class="btn-outline btn-lg" onclick="startPushFlow('changed', true)"><span data-i18n="btnDryRun">预演（不实际发送）</span></button>
       </div>
 
       <div class="limit-row">
-        <label>单次最多提交条数</label>
+        <label data-i18n="lblLimit">单次最多提交条数</label>
         <input type="number" id="push_limit" min="0" value="0">
-        <span>0 表示不限制；工具会按批次大小自动拆分并间隔发送。返回 200 / 202 均表示已被搜索引擎接收。</span>
+        <span data-i18n="limitHint">0 表示不限制；工具会按批次大小自动拆分并间隔发送。返回 200 / 202 均表示已被搜索引擎接收。</span>
       </div>
 
-      <!-- Real-time progress panel -->
       <div class="prog-card" id="pushProgress">
         <div class="prog-head">
-          <div class="prog-title" id="progTitleWrap"><span class="pulse" id="progPulse"></span><span id="progTitle">准备中...</span></div>
+          <div class="prog-title" id="progTitleWrap"><span class="pulse" id="progPulse"></span><span id="progTitle">—</span></div>
           <div style="display:flex;align-items:center;gap:14px;">
-            <button id="cancelPushBtn" class="btn-outline" style="padding:5px 12px;font-size:12px;" onclick="cancelPush()">取消推送</button>
+            <button id="cancelPushBtn" class="btn-outline" style="padding:5px 12px;font-size:12px;" onclick="cancelPush()" data-i18n="btnCancel">取消推送</button>
             <span class="prog-pct" id="progPct">0%</span>
           </div>
         </div>
         <div class="prog-track"><div class="prog-fill" id="progBar"></div></div>
         <div class="prog-metrics">
-          <span>已处理 <b id="progProcessed">0</b> / <b id="progTotal">—</b></span>
-          <span>成功 <b class="c-ok" id="progOk">0</b></span>
-          <span>失败 <b class="c-err" id="progFail">0</b></span>
-          <span>批次 <b id="progBatch">0 / 0</b></span>
-          <span>耗时 <b id="progElapsed">0s</b></span>
+          <span><span data-i18n="progProcessedLabel">已处理</span> <b id="progProcessed">0</b> / <b id="progTotal">—</b></span>
+          <span><span data-i18n="progOkLabel">成功</span> <b class="c-ok" id="progOk">0</b></span>
+          <span><span data-i18n="progFailLabel">失败</span> <b class="c-err" id="progFail">0</b></span>
+          <span><span data-i18n="progBatchLabel">批次</span> <b id="progBatch">0 / 0</b></span>
+          <span><span data-i18n="progElapsedLabel">耗时</span> <b id="progElapsed">0s</b></span>
         </div>
         <div class="prog-feed" id="progFeed" style="display:none;"></div>
       </div>
 
-      <div class="section-divider">或者手动指定 URL（支持推送已删除页面的旧地址）</div>
-      <textarea id="manualUrls" placeholder="每行粘贴一个完整的页面 URL，例如：&#10;https://www.example.com/products/new-product.html&#10;https://www.example.com/news/latest-article.html"></textarea>
+      <div class="section-divider" data-i18n="manualDivider">或者手动指定 URL（支持推送已删除页面的旧地址）</div>
+      <textarea id="manualUrls" data-i18n-placeholder="manualPh"></textarea>
       <div class="btns" style="margin-top:12px;justify-content:space-between;">
         <button class="btn-primary" id="manualPushBtn" onclick="startPushFlow('manual', false)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          推送上方指定 URL
+          <span data-i18n="btnPushManual">推送上方指定 URL</span>
         </button>
-        <span class="badge-soft" id="manualCount">共 0 行</span>
+        <span class="badge-soft" id="manualCount">0</span>
       </div>
 
       <div id="pushResult"></div>
@@ -487,10 +421,194 @@
 </div>
 
 <script>
+const I18N = {
+  zh: {
+    docTitle: "IndexNow 推送工作台",
+    heroEyebrow: "IndexNow 手动推送工作台",
+    heroH1: "让每一次更新，都快一步被必应收录",
+    heroP: "无需建站系统内置支持，自动抓取 Sitemap、识别增量变更，通过 IndexNow 协议直接通知 Bing 等搜索引擎。",
+    stat1Label: "已成功推送记录", stat2Label: "Sitemap 页面总数", stat3Label: "线上密钥状态", stat4Label: "推送目标端点",
+    c1Title: "站点与密钥配置", c1Sub: "域名（含 www 与否）必须与线上主域严格一致，密钥文件需放在同一域名下",
+    lblSiteUrl: "网站地址", lblSitemap: "Sitemap 地址", lblKey: "IndexNow 密钥", lblEndpoint: "推送端点",
+    lblKeyLoc: "密钥文件 URL（可选）", lblBatch: "批次大小（个/批）与间隔（秒）",
+    phSiteUrl: "https://www.example.com", phSitemap: "https://www.example.com/sitemap.xml",
+    phKey: "8~128位字母、数字或连字符", phKeyLoc: "留空自动使用 根目录/密钥.txt",
+    copyKeyTitle: "复制密钥", helpKey: "密钥相当于提交凭证，请勿公开泄露",
+    helpBatch: "最大 10,000 个/批；间隔可降低触发限流的概率",
+    optGlobal: "IndexNow 全局端点（自动共享给各搜索引擎）", optBing: "Bing 专用端点（仅推送至 Bing）",
+    sslTitle: "校验 HTTPS 证书", sslSub: "已内置兼容 Windows 系统证书库；若本机代理仍拦截 SSL 可关闭",
+    btnSaveCfg: "保存配置", btnGenKey: "更换新密钥", btnDownload: "下载密钥文件 (.txt)",
+    guideSummary: "查看密钥文件放置与更换说明",
+    guide1: "密钥文件名必须是 <code>&lt;密钥&gt;.txt</code>（上面「下载密钥文件」得到的文件名已自动命名好），内容仅为密钥本身。",
+    guide2: "上传到网站根目录，使 <code>https://你的域名/&lt;密钥&gt;.txt</code> 能直接打开且只显示密钥；若放在子目录，请在上方填写完整的「密钥文件 URL」。",
+    guide3: "<b>非必要不要更换密钥</b>：更换后必须重新上传新的 .txt 文件，否则推送会被拒绝。",
+    c2Title: "环境与收录检查", c2Sub: "确认搜索引擎能正常读取密钥文件，并查看本次增量推送将包含哪些页面",
+    btnCheckKey: "检测线上密钥文件", btnPreview: "抓取并预览 Sitemap",
+    c3Title: "提交 URL 到搜索引擎", c3Sub: "增量模式只发送新增或 lastmod 变化的页面，避免重复推送相同页面",
+    stateTagText: "本地状态已同步", btnPushInc: "推送新增 / 变更 URL", btnPushAll: "全量推送 Sitemap",
+    btnDryRun: "预演（不实际发送）", btnCancel: "取消推送",
+    lblLimit: "单次最多提交条数",
+    limitHint: "0 表示不限制；工具会按批次大小自动拆分并间隔发送。返回 200 / 202 均表示已被搜索引擎接收。",
+    progProcessedLabel: "已处理", progOkLabel: "成功", progFailLabel: "失败", progBatchLabel: "批次", progElapsedLabel: "耗时",
+    manualDivider: "或者手动指定 URL（支持推送已删除页面的旧地址）",
+    manualPh: "每行粘贴一个完整的页面 URL，例如：\nhttps://www.example.com/products/new-product.html\nhttps://www.example.com/news/latest-article.html",
+    btnPushManual: "推送上方指定 URL",
+    // dynamic
+    processing: "处理中...", opFailed: "操作失败：",
+    cfgSavedToast: "配置已保存", keyCopied: "密钥已复制到剪贴板", copyFail: "复制失败，请手动选中复制",
+    confirmNewKey: "更换密钥后，必须重新下载并把新的 .txt 文件上传到网站根目录，否则推送会被拒绝。\n\n确定要更换密钥吗？",
+    keyGenToast: "已生成并保存新密钥，请下载新密钥文件上传",
+    keyNotChecked: "未检测", keyChecking: "检测中…", keyStatusPass: "验证通过", keyStatusFail: "未通过",
+    lastPushPrefix: "最近推送：", noPushYet: "尚未推送",
+    sitemapSubInit: "点击下方「预览 Sitemap」刷新",
+    sitemapSubFmt: "读取 {n} 个 sitemap 文件",
+    endpointBing: "Bing 专用", endpointGlobal: "全局共享",
+    batchInfoFmt: "每批 {b} 个 · 间隔 {s}s",
+    checkingKey: "正在请求线上密钥文件，请稍候...", keyUrlLabel: "检测地址：",
+    previewing: "正在抓取并解析 Sitemap，请稍候...",
+    previewOk: "Sitemap 解析完成", previewNoPending: "当前没有新增或变更页面，增量推送将不会重复发送。",
+    previewHasPending: "存在待推送的新增或变更页面，可前往下方推送。",
+    sitemapTotalChip: "Sitemap 页面总数", newUrlChip: "新增 URL", changedChip: "变更 URL",
+    sampleTitle: "URL 样例（前 {n} 个，点击可预览页面）",
+    noLastmodTitle: "Sitemap 未提供 lastmod", noLastmodDesc: "增量模式无法自动感知老页面修改，修改旧页时请用「手动指定 URL」推送。",
+    skippedExternalFmt: "已跳过 {n} 个非本站域名 URL，请检查网站地址是否应带 www。",
+    sitemapsFailedFmt: "有 {n} 个子 Sitemap 读取失败（已自动跳过并保留其余结果）",
+    confirmFullPush: "确定要全量推送 Sitemap 中的全部 URL 吗？\n日常维护建议使用「增量推送」避免触发 Bing 每日配额限制。",
+    needManualUrls: "请先在文本框中粘贴要提交的 URL", startFailDefault: "启动任务失败",
+    pushFailedPrefix: "推送失败：", cancelledToast: "已取消推送（已完成部分已记录）",
+    dryRunDone: "预演完成", pushAllOkToast: "成功推送 {n} 个 URL", pushPartialToast: "推送结束，部分批次失败",
+    cancellingTitle: "正在取消（等待当前批次结束）...", cancelSendingToast: "已发送取消请求，当前批次完成后停止",
+    phaseFetching: "正在抓取并解析 Sitemap...", phasePreparing: "正在整理 URL...",
+    progPreparingTitle: "准备中...", progPushingTitle: "正在提交：",
+    thBatch: "批次", thCount: "URL 数", thStatus: "HTTP 状态", thResult: "结果说明",
+    sumTarget: "本次目标 URL 数", sumOk: "成功提交", sumFail: "失败数量",
+    resCancelled: "已手动取消（已完成批次已记入推送记录）", resDryRun: "预演完成（未实际发送请求）",
+    resAllOk: "推送全部成功", resPartial: "推送完成（部分失败）",
+    invalidSkippedFmt: "{n} 个 URL 因域名与网站地址不一致被跳过（示例：{url}）",
+    stoppedEarlyNote: "检测到密钥或参数错误（400/403/422），已自动停止后续批次，请先检查密钥配置。",
+    rateLimitNote: "本次触发过搜索引擎 429 限流，自适应退避已将批次间隔最高调整至 {sec} 秒，未成功的批次下次增量会自动重推。",
+    sitemapFailPushNote: "注意：有 {n} 个子 Sitemap 抓取失败已跳过，下次运行会重新抓取。",
+    noBatchesNote: "本次没有需要提交的 URL。", loadCfgFail: "加载配置失败：",
+    manualCountFmt: "共 {n} 行有效 URL", cancelBtnDone: "推送出错："
+  },
+  en: {
+    docTitle: "IndexNow Push Dashboard",
+    heroEyebrow: "IndexNow Push Workspace",
+    heroH1: "Get every update indexed by Bing faster",
+    heroP: "Works even when your CMS has no built-in IndexNow support. Automatically fetches Sitemaps, detects incremental changes, and notifies Bing via IndexNow.",
+    stat1Label: "URLs Pushed", stat2Label: "Sitemap URLs", stat3Label: "Online Key Status", stat4Label: "Push Endpoint",
+    c1Title: "Site & Key Configuration", c1Sub: "Host (with or without www) must match your canonical domain; key file must live on the same host",
+    lblSiteUrl: "Website URL", lblSitemap: "Sitemap URL", lblKey: "IndexNow Key", lblEndpoint: "Push Endpoint",
+    lblKeyLoc: "Key File URL (optional)", lblBatch: "Batch size (per batch) & interval (sec)",
+    phSiteUrl: "https://www.example.com", phSitemap: "https://www.example.com/sitemap.xml",
+    phKey: "8–128 letters, digits or hyphens", phKeyLoc: "Leave blank for root /<key>.txt",
+    copyKeyTitle: "Copy key", helpKey: "Your key is a submission credential — keep it private.",
+    helpBatch: "Max 10,000 per batch; spacing batches reduces rate limits",
+    optGlobal: "IndexNow Global Endpoint (shared with participating engines)", optBing: "Bing Endpoint (push to Bing only)",
+    sslTitle: "Verify HTTPS Certificates", sslSub: "Uses Windows root CAs automatically; disable if a local proxy intercepts SSL",
+    btnSaveCfg: "Save Config", btnGenKey: "Rotate Key", btnDownload: "Download Key File (.txt)",
+    guideSummary: "How to host & rotate your key file",
+    guide1: "The filename must be <code>&lt;key&gt;.txt</code> (the download button names it automatically). Its content must be only the key itself.",
+    guide2: "Upload to your website root so <code>https://yourdomain/&lt;key&gt;.txt</code> returns only the key. If hosted in a subfolder, enter its full URL in Key File URL above.",
+    guide3: "<b>Do not rotate keys unnecessarily.</b> Rotating requires uploading the new .txt file again, otherwise submissions will be rejected.",
+    c2Title: "Pre-flight Checks", c2Sub: "Verify search engines can read your key file and preview pending incremental changes",
+    btnCheckKey: "Check Online Key File", btnPreview: "Fetch & Preview Sitemap",
+    c3Title: "Submit URLs to Search Engines", c3Sub: "Incremental mode only sends new or lastmod-changed pages — no noisy duplicate pushes",
+    stateTagText: "Local state synced", btnPushInc: "Push New / Changed URLs", btnPushAll: "Push Full Sitemap",
+    btnDryRun: "Dry Run (No Send)", btnCancel: "Cancel Push",
+    lblLimit: "Max URLs per run",
+    limitHint: "0 = unlimited. URLs are sent in batches with intervals. HTTP 200 / 202 both mean accepted by search engines.",
+    progProcessedLabel: "Processed", progOkLabel: "Succeeded", progFailLabel: "Failed", progBatchLabel: "Batches", progElapsedLabel: "Elapsed",
+    manualDivider: "Or paste specific URLs manually (supports URLs of deleted pages)",
+    manualPh: "One full URL per line, for example:\nhttps://www.example.com/products/new-item.html\nhttps://www.example.com/news/latest-post.html",
+    btnPushManual: "Push Listed URLs",
+    // dynamic
+    processing: "Processing...", opFailed: "Action failed: ",
+    cfgSavedToast: "Configuration saved", keyCopied: "Key copied to clipboard", copyFail: "Copy failed — please copy manually",
+    confirmNewKey: "After rotating your key, you MUST download and upload the new .txt file to your website root, otherwise submissions will be rejected.\n\nRotate the key now?",
+    keyGenToast: "New key saved — please download and upload the new key file",
+    keyNotChecked: "Not checked", keyChecking: "Checking…", keyStatusPass: "Verified", keyStatusFail: "Failed",
+    lastPushPrefix: "Last push: ", noPushYet: "No pushes yet",
+    sitemapSubInit: "Click 'Fetch & Preview Sitemap' to update",
+    sitemapSubFmt: "Across {n} sitemap files",
+    endpointBing: "Bing Only", endpointGlobal: "Global Shared",
+    batchInfoFmt: "{b} / batch · {s}s interval",
+    checkingKey: "Fetching your online key file...", keyUrlLabel: "Checked URL: ",
+    previewing: "Fetching and parsing Sitemap...",
+    previewOk: "Sitemap Parsed", previewNoPending: "No new or changed URLs — incremental push has nothing to send.",
+    previewHasPending: "New or changed URLs found — ready to push below.",
+    sitemapTotalChip: "Total Sitemap URLs", newUrlChip: "New URLs", changedChip: "Changed URLs",
+    sampleTitle: "Sample URLs (first {n}, click to open)",
+    noLastmodTitle: "Sitemap has no lastmod", noLastmodDesc: "Incremental mode cannot detect edits to old pages without lastmod. Paste edited URLs in the manual box below.",
+    skippedExternalFmt: "Skipped {n} URLs on other hosts. Check if your Website URL should include www.",
+    sitemapsFailedFmt: "{n} sub-sitemaps failed to load (skipped automatically; remaining results kept)",
+    confirmFullPush: "Are you sure you want to push ALL URLs in the Sitemap?\nIncremental push is recommended for daily maintenance to avoid Bing daily quotas.",
+    needManualUrls: "Please paste URLs to submit first", startFailDefault: "Failed to start push task",
+    pushFailedPrefix: "Push failed: ", cancelledToast: "Push cancelled (completed batches saved)",
+    dryRunDone: "Dry run finished", pushAllOkToast: "Successfully pushed {n} URLs", pushPartialToast: "Push finished with failed batches",
+    cancellingTitle: "Cancelling (finishing current batch)...", cancelSendingToast: "Cancel requested — stops after current batch",
+    phaseFetching: "Fetching and parsing Sitemap...", phasePreparing: "Preparing URLs...",
+    progPreparingTitle: "Preparing...", progPushingTitle: "Submitting: ",
+    thBatch: "Batch", thCount: "URLs", thStatus: "HTTP Status", thResult: "Result",
+    sumTarget: "Target URLs", sumOk: "Succeeded", sumFail: "Failed",
+    resCancelled: "Cancelled (completed batches saved)", resDryRun: "Dry run complete (nothing sent)",
+    resAllOk: "All URLs pushed successfully", resPartial: "Push finished (some batches failed)",
+    invalidSkippedFmt: "{n} URLs skipped due to host mismatch (e.g. {url})",
+    stoppedEarlyNote: "Key or parameter error (400/403/422) — remaining batches stopped early. Please check key configuration.",
+    rateLimitNote: "HTTP 429 rate limit encountered — adaptive backoff raised the max batch interval to {sec}s. Unsent URLs will be retried next incremental run.",
+    sitemapFailPushNote: "Note: {n} sub-sitemaps failed to fetch and were skipped. They will be fetched again on the next run.",
+    noBatchesNote: "No URLs to submit this run.", loadCfgFail: "Failed to load config: ",
+    manualCountFmt: "{n} valid URLs", cancelBtnDone: "Push error: "
+  }
+};
+
+let currentLang = localStorage.getItem('ix_lang') || ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
 const $ = id => document.getElementById(id);
+
+function t(key, vars) {
+  const dict = I18N[currentLang] || I18N.zh;
+  let s = dict[key] !== undefined ? dict[key] : (I18N.zh[key] || key);
+  if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(String(vars[k])); });
+  return s;
+}
+
+function applyLang() {
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.getAttribute('data-i18n-title')); });
+  $('langZhBtn').classList.toggle('active', currentLang === 'zh');
+  $('langEnBtn').classList.toggle('active', currentLang === 'en');
+
+  // Refresh dynamic labels so language switch is seamless everywhere
+  $('statLastPush').textContent = lastPushTime ? (t('lastPushPrefix') + lastPushTime.slice(0, 16)) : t('noPushYet');
+  $('statSitemapSub').textContent = lastPreviewMeta ? t('sitemapSubFmt', { n: lastPreviewMeta.sitemaps_read }) : t('sitemapSubInit');
+  updateKeyStatLabel();
+  updateEndpointStats(readCfgBody());
+  updateManualCount();
+
+  // Re-render cached results in the newly selected language
+  if (lastCheckRes) $('checkResult').innerHTML = buildCheckHtml(lastCheckRes);
+  if (lastPreviewRes) renderPreviewHtml(lastPreviewRes);
+  if (lastJob) renderProgress(lastJob);
+  if (lastPushSummary) renderPushResult(lastPushSummary);
+}
+
+function setLang(lang) {
+  currentLang = (lang === 'en') ? 'en' : 'zh';
+  localStorage.setItem('ix_lang', currentLang);
+  applyLang();
+}
+
 const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
 const ICON_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
 const ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+
+let lastPushTime = null, lastPreviewMeta = null, lastPreviewRes = null, lastCheckRes = null, lastKeyCheckState = 'none';
+let lastJob = null, lastPushSummary = null;
+let pollTimer = null;
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -517,11 +635,11 @@ async function withLoading(btn, fn) {
   if (!btn || btn.disabled) return;
   const old = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '<span class="spin"></span>处理中...';
+  btn.innerHTML = '<span class="spin"></span><span>' + esc(t('processing')) + '</span>';
   try {
     await fn();
   } catch (e) {
-    toast('操作失败：' + e.message);
+    toast(t('opFailed') + e.message);
   } finally {
     btn.disabled = false;
     btn.innerHTML = old;
@@ -529,12 +647,21 @@ async function withLoading(btn, fn) {
 }
 
 function updateEndpointStats(c) {
-  const isBing = c.endpoint.indexOf('bing.com') !== -1;
-  $('statEndpoint').textContent = isBing ? 'Bing 专用' : '全局共享';
-  $('statEndpoint').title = c.endpoint;
-  $('statBatchInfo').textContent = `每批 ${fmt(c.batch_size)} 个 · 间隔 ${c.request_interval}s`;
+  const isBing = (c.endpoint || '').indexOf('bing.com') !== -1;
+  $('statEndpoint').textContent = isBing ? t('endpointBing') : t('endpointGlobal');
+  $('statEndpoint').title = c.endpoint || '';
+  const bs = c.batch_size || 1000, iv = (c.request_interval !== '' && c.request_interval !== undefined) ? c.request_interval : '1';
+  $('statBatchInfo').textContent = t('batchInfoFmt', { b: fmt(bs), s: iv });
   try { $('heroHost').textContent = new URL(c.site_url).host; } catch (_) { $('heroHost').textContent = c.site_url || '—'; }
   if (c.key) $('statKeyShort').textContent = c.key.slice(0, 8) + '…' + c.key.slice(-6);
+}
+
+function updateKeyStatLabel() {
+  const el = $('statKey');
+  if (lastKeyCheckState === 'checking') { el.textContent = t('keyChecking'); el.style.color = 'var(--muted)'; }
+  else if (lastKeyCheckState === 'ok') { el.textContent = t('keyStatusPass'); el.style.color = 'var(--ok)'; }
+  else if (lastKeyCheckState === 'err') { el.textContent = t('keyStatusFail'); el.style.color = 'var(--err)'; }
+  else { el.textContent = t('keyNotChecked'); el.style.color = 'var(--muted)'; }
 }
 
 async function loadCfg() {
@@ -544,8 +671,9 @@ async function loadCfg() {
     if (c[k] !== undefined) $(k).value = c[k];
   });
   $('verify_ssl').checked = c.verify_ssl !== false;
+  lastPushTime = d.updated_at || null;
   $('statKnown').textContent = fmt(d.known_urls);
-  $('statLastPush').textContent = d.updated_at ? ('最近推送：' + d.updated_at.slice(0, 16)) : '尚未推送';
+  $('statLastPush').textContent = lastPushTime ? (t('lastPushPrefix') + lastPushTime.slice(0, 16)) : t('noPushYet');
   if (d.known_urls > 0) $('stateTag').style.display = 'inline-flex';
   updateEndpointStats(c);
 }
@@ -560,86 +688,82 @@ function readCfgBody() {
 function copyKey() {
   const val = $('key').value.trim();
   if (!val) return;
-  navigator.clipboard.writeText(val).then(() => toast('密钥已复制到剪贴板'), () => toast('复制失败，请手动选中复制'));
+  navigator.clipboard.writeText(val).then(() => toast(t('keyCopied')), () => toast(t('copyFail')));
 }
 
 async function saveCfg(silent = false) {
   const d = await api('/api/config', 'POST', readCfgBody());
   $('cfgMsg').innerHTML = `<div class="panel ${d.ok ? 'panel-ok' : 'panel-err'}" style="margin-top:12px;">
-    <div class="panel-title">${d.ok ? ICON_OK : ICON_ERR}${esc(d.message)}</div></div>`;
-  if (d.ok) { toast('配置已保存'); updateEndpointStats(Object.assign(readCfgBody(), {})); }
+    <div class="panel-title">${d.ok ? ICON_OK : ICON_ERR}<span>${esc(d.message)}</span></div></div>`;
+  if (d.ok) { if (!silent) toast(t('cfgSavedToast')); updateEndpointStats(readCfgBody()); }
   return d.ok;
 }
 
 async function genKey() {
-  if (!confirm('更换密钥后，必须重新下载并把新的 .txt 文件上传到网站根目录，否则推送会被拒绝。\n\n确定要更换密钥吗？')) return;
+  if (!confirm(t('confirmNewKey'))) return;
   const d = await api('/api/generate-key', 'POST');
   $('key').value = d.key;
   $('key_location').value = '';
   await saveCfg(true);
-  setKeyStat(false, null);
-  toast('已生成并保存新密钥，请下载新密钥文件上传');
+  lastKeyCheckState = 'none';
+  updateKeyStatLabel();
+  toast(t('keyGenToast'));
 }
 
-function setKeyStat(ok, text) {
-  const el = $('statKey');
-  if (ok === null) {
-    el.textContent = text || '未检测';
-    el.style.color = 'var(--muted)';
-  } else if (ok) {
-    el.textContent = text || '验证通过';
-    el.style.color = 'var(--ok)';
-  } else {
-    el.textContent = text || '未通过';
-    el.style.color = 'var(--err)';
-  }
+function buildCheckHtml(d) {
+  return `<div class="panel ${d.ok ? 'panel-ok' : 'panel-err'}">
+    <div class="panel-title">${d.ok ? ICON_OK : ICON_ERR}<span>${esc(d.message)}</span></div>
+    <div style="font-size:12.5px;margin-top:4px;">${esc(t('keyUrlLabel'))}<code>${esc(d.key_url)}</code></div>
+    <ul class="check-list">${(d.checks || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+  </div>`;
 }
 
 async function checkKey() {
   await saveCfg(true);
-  $('checkResult').innerHTML = '<div class="panel panel-info">正在请求线上密钥文件，请稍候...</div>';
-  setKeyStat(null, '检测中…');
-  const d = await api('/api/check-key', 'POST');
-  setKeyStat(d.ok);
-  $('checkResult').innerHTML = `
-    <div class="panel ${d.ok ? 'panel-ok' : 'panel-err'}">
-      <div class="panel-title">${d.ok ? ICON_OK : ICON_ERR}${esc(d.message)}</div>
-      <div style="font-size:12.5px;margin-top:4px;">检测地址：<code>${esc(d.key_url)}</code></div>
-      <ul class="check-list">${(d.checks || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-    </div>`;
+  $('checkResult').innerHTML = `<div class="panel panel-info">${esc(t('checkingKey'))}</div>`;
+  lastKeyCheckState = 'checking';
+  updateKeyStatLabel();
+  const d = await api('/api/check-key', 'POST', { lang: currentLang });
+  lastCheckRes = d;
+  lastKeyCheckState = d.ok ? 'ok' : 'err';
+  updateKeyStatLabel();
+  $('checkResult').innerHTML = buildCheckHtml(d);
+}
+
+function renderPreviewHtml(d) {
+  const cls = (d.new_count + d.changed_count) === 0 ? 'panel-info' : 'panel-ok';
+  let extra = '';
+  if (!d.meta.has_lastmod) extra += `<div class="panel panel-warn" style="margin-top:10px;"><div class="panel-title">${ICON_WARN}<span>${esc(t('noLastmodTitle'))}</span></div><div style="font-size:12.5px;">${esc(t('noLastmodDesc'))}</div></div>`;
+  if (d.meta.skipped_external) extra += `<div style="margin-top:8px;color:var(--warn);font-size:12.5px;">${esc(t('skippedExternalFmt', { n: d.meta.skipped_external }))}</div>`;
+  if (d.meta.sitemaps_failed > 0) extra += `<div class="panel panel-warn" style="margin-top:10px;"><div class="panel-title">${ICON_WARN}<span>${esc(t('sitemapsFailedFmt', { n: d.meta.sitemaps_failed }))}</span></div><div style="font-size:12px;margin-top:4px;">${(d.meta.errors || []).slice(0, 5).map(esc).join('<br>')}</div></div>`;
+  return `<div class="panel ${cls}">
+    <div class="panel-title">${ICON_OK}<span>${esc(t('previewOk'))}</span></div>
+    <div style="font-size:12.5px;opacity:.85;">${esc((d.new_count + d.changed_count) === 0 ? t('previewNoPending') : t('previewHasPending'))}</div>
+    <div class="chips">
+      <div class="chip"><b>${fmt(d.total)}</b>${esc(t('sitemapTotalChip'))}</div>
+      <div class="chip"><b style="color:var(--primary);">${fmt(d.new_count)}</b>${esc(t('newUrlChip'))}</div>
+      <div class="chip"><b style="color:var(--warn);">${fmt(d.changed_count)}</b>${esc(t('changedChip'))}</div>
+    </div>
+    <div style="font-size:12.5px;font-weight:600;margin-top:6px;">${esc(t('sampleTitle', { n: d.samples.length }))}</div>
+    <div class="url-list">${d.samples.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join('')}</div>
+  </div>${extra}`;
 }
 
 async function previewSitemap() {
   await saveCfg(true);
-  $('previewResult').innerHTML = '<div class="panel panel-info">正在抓取并解析 Sitemap，请稍候...</div>';
-  const d = await api('/api/preview', 'POST');
+  $('previewResult').innerHTML = `<div class="panel panel-info">${esc(t('previewing'))}</div>`;
+  const d = await api('/api/preview', 'POST', { lang: currentLang });
   if (!d.ok) {
-    $('previewResult').innerHTML = `<div class="panel panel-err"><div class="panel-title">${ICON_ERR}${esc(d.message)}</div></div>`;
+    lastPreviewRes = null;
+    $('previewResult').innerHTML = `<div class="panel panel-err"><div class="panel-title">${ICON_ERR}<span>${esc(d.message)}</span></div></div>`;
     return;
   }
+  lastPreviewRes = d;
+  lastPreviewMeta = d.meta;
   $('statSitemap').textContent = fmt(d.total);
-  $('statSitemapSub').textContent = `读取 ${d.meta.sitemaps_read} 个子 sitemap`;
-  const cls = (d.new_count + d.changed_count) === 0 ? 'panel-info' : 'panel-ok';
-  let extra = '';
-  if (!d.meta.has_lastmod) extra += `<div class="panel panel-warn" style="margin-top:10px;"><div class="panel-title">${ICON_WARN}Sitemap 未提供 lastmod</div>增量模式无法自动感知老页面修改，修改旧页时请用「手动指定 URL」推送。</div>`;
-  if (d.meta.skipped_external) extra += `<div style="margin-top:8px;color:var(--warn);font-size:12.5px;">已跳过 ${d.meta.skipped_external} 个非本站域名 URL，请检查网站地址是否应带 www。</div>`;
-  if (d.meta.sitemaps_failed > 0) extra += `<div class="panel panel-warn" style="margin-top:10px;"><div class="panel-title">${ICON_WARN}有 ${d.meta.sitemaps_failed} 个子 Sitemap 读取失败（已自动跳过并保留其余结果）</div><div style="font-size:12px;margin-top:4px;">${(d.meta.errors || []).slice(0, 5).map(esc).join('<br>')}</div></div>`;
-  $('previewResult').innerHTML = `
-    <div class="panel ${cls}">
-      <div class="panel-title">${ICON_OK}Sitemap 解析完成</div>
-      <div style="font-size:12.5px;opacity:.85;">${(d.new_count + d.changed_count) === 0 ? '当前没有新增或变更页面，增量推送将不会重复发送。' : '存在待推送的新增或变更页面，可前往下方推送。'}</div>
-      <div class="chips">
-        <div class="chip"><b>${fmt(d.total)}</b>Sitemap 页面总数</div>
-        <div class="chip"><b style="color:var(--primary);">${fmt(d.new_count)}</b>新增 URL</div>
-        <div class="chip"><b style="color:var(--warn);">${fmt(d.changed_count)}</b>变更 URL</div>
-      </div>
-      <div style="font-size:12.5px;font-weight:600;margin-top:6px;">URL 样例（前 ${d.samples.length} 个，点击可预览页面）</div>
-      <div class="url-list">${d.samples.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`).join('')}</div>
-    </div>`;
-  $('previewResult').insertAdjacentHTML('beforeend', extra);
+  $('statSitemapSub').textContent = t('sitemapSubFmt', { n: d.meta.sitemaps_read });
+  $('previewResult').innerHTML = renderPreviewHtml(d);
 }
-
-let pollTimer = null;
 
 function fmtElapsed(sec) {
   sec = Math.max(0, Math.floor(sec || 0));
@@ -655,35 +779,35 @@ function setPushButtons(enabled) {
 async function startPushFlow(mode, dry) {
   if (mode === 'all' && !dry) {
     const lim = parseInt($('push_limit').value || '0', 10);
-    if (lim === 0 && !confirm('确定要全量推送 Sitemap 中的全部 URL 吗？\n日常维护建议使用「增量推送」避免触发 Bing 每日配额限制。')) return;
+    if (lim === 0 && !confirm(t('confirmFullPush'))) return;
   }
   if (mode === 'manual' && !$('manualUrls').value.trim()) {
-    toast('请先在文本框中粘贴要提交的 URL');
+    toast(t('needManualUrls'));
     return;
   }
   const d = await api('/api/push/start', 'POST', {
-    mode, dry_run: !!dry,
+    mode, dry_run: !!dry, lang: currentLang,
     limit: parseInt($('push_limit').value || '0', 10),
     urls: $('manualUrls').value
   });
   if (!d.ok) {
-    toast(d.message || '启动任务失败');
+    toast(d.message || t('startFailDefault'));
     return;
   }
+  lastPushSummary = null;
   $('pushResult').innerHTML = '';
   setPushButtons(false);
   $('pushProgress').classList.add('show');
-  renderProgress(await api('/api/push/status'));
+  lastJob = await api('/api/push/status');
+  renderProgress(lastJob);
   pollPushStatus();
-  if (mode === 'all' || mode === 'manual' || $('push_limit').value !== '0') {
-    $('pushProgress').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
 }
 
 async function pollPushStatus() {
   clearTimeout(pollTimer);
   try {
     const j = await api('/api/push/status');
+    lastJob = j;
     renderProgress(j);
     if (j.running) {
       pollTimer = setTimeout(pollPushStatus, 600);
@@ -696,6 +820,7 @@ async function pollPushStatus() {
 }
 
 function renderProgress(j) {
+  if (!j || !$('pushProgress')) return;
   const bar = $('progBar');
   const pulse = $('progPulse');
   bar.classList.remove('indet', 'done-ok', 'done-warn', 'done-err');
@@ -705,15 +830,16 @@ function renderProgress(j) {
     $('progPct').textContent = '--%';
     bar.classList.add('indet');
     bar.style.width = '38%';
-    $('progTitle').textContent = j.last_message || '正在准备...';
+    $('progTitle').textContent = j.phase === 'fetching' ? t('phaseFetching') : t('phasePreparing');
   } else {
     const pct = Math.min(100, Math.max(0, Number(j.percent || 0)));
     $('progPct').textContent = pct.toFixed(pct === 100 || pct === 0 ? 0 : 1) + '%';
     bar.style.width = pct + '%';
-    $('progTitle').textContent = j.running ? ('正在提交：' + (j.last_message || '')) : (j.last_message || '推送完成');
+    $('progTitle').textContent = j.running ? (t('progPushingTitle') + (j.last_message || '')) : (j.last_message || t('progPreparingTitle'));
     if (!j.running) {
-      pulse.classList.add(j.result && j.result.cancelled ? 'stop' : ((j.error || (j.result && j.result.failed_urls > 0)) ? 'err' : 'done'));
-      bar.classList.add(j.result && j.result.cancelled ? 'done-warn' : ((j.error || (j.result && j.result.failed_urls > 0)) ? 'done-err' : 'done-ok'));
+      const bad = j.error || (j.result && j.result.failed_urls > 0);
+      pulse.classList.add(j.result && j.result.cancelled ? 'stop' : (bad ? 'err' : 'done'));
+      bar.classList.add(j.result && j.result.cancelled ? 'done-warn' : (bad ? 'done-err' : 'done-ok'));
     }
   }
 
@@ -739,28 +865,30 @@ function renderProgress(j) {
 function finishPushUI(j) {
   setPushButtons(true);
   if (j.error) {
-    $('pushResult').innerHTML = `<div class="panel panel-err"><div class="panel-title">${ICON_ERR}推送出错：${esc(j.error)}</div></div>`;
-    toast('推送失败：' + j.error);
+    $('pushResult').innerHTML = `<div class="panel panel-err"><div class="panel-title">${ICON_ERR}<span>${esc(t('cancelBtnDone'))} ${esc(j.error)}</span></div></div>`;
+    toast(t('pushFailedPrefix') + j.error);
     return;
   }
   const d = j.result;
   if (!d) return;
+  lastPushSummary = d;
   renderPushResult(d);
   loadCfg();
-  if (d.cancelled) toast('已取消推送（已完成部分已记录）');
-  else toast(d.dry_run ? '预演完成' : (d.failed_urls === 0 ? `成功推送 ${fmt(d.succeeded_urls)} 个 URL` : '推送结束，部分批次失败'));
+  if (d.cancelled) toast(t('cancelledToast'));
+  else toast(d.dry_run ? t('dryRunDone') : (d.failed_urls === 0 ? t('pushAllOkToast', { n: fmt(d.succeeded_urls) }) : t('pushPartialToast')));
 }
 
 async function cancelPush() {
   const r = await api('/api/push/cancel', 'POST', {});
   if (r.ok) {
-    $('progTitle').textContent = '正在取消（等待当前批次结束）...';
+    $('progTitle').textContent = t('cancellingTitle');
     $('cancelPushBtn').style.display = 'none';
-    toast('已发送取消请求，当前批次完成后停止');
+    toast(t('cancelSendingToast'));
   }
 }
 
 function renderPushResult(d) {
+  if (!d) return;
   const okAll = d.failed_urls === 0 && !d.cancelled;
   const panelCls = d.cancelled ? 'panel-warn' : (okAll ? 'panel-ok' : 'panel-err');
   let statusCls = s => s === 'DRY-RUN' ? 'st-dry' : (s === 202 ? 'st-202' : ((s === 200) ? 'st-ok' : 'st-fail'));
@@ -769,27 +897,33 @@ function renderPushResult(d) {
     <td><span class="status-pill ${statusCls(b.status)}">${esc(b.status)}</span></td>
     <td>${esc(b.message)}${b.detail ? ' · ' + esc(b.detail) : ''}</td>
   </tr>`).join('');
-  const title = d.cancelled ? '已手动取消（已完成批次已记入推送记录）' : (d.dry_run ? '预演完成（未实际发送请求）' : (okAll ? '推送全部成功' : '推送完成（部分失败）'));
+  const title = d.cancelled ? t('resCancelled') : (d.dry_run ? t('resDryRun') : (okAll ? t('resAllOk') : t('resPartial')));
   $('pushResult').innerHTML = `
     <div class="panel ${panelCls}">
-      <div class="panel-title">${okAll ? ICON_OK : ICON_WARN}${title} <span style="font-weight:400;font-size:12.5px;opacity:.8;">（${esc(d.mode)} · ${esc(d.finished_at.slice(11))}）</span></div>
+      <div class="panel-title">${okAll ? ICON_OK : ICON_WARN}<span>${esc(title)} <span style="font-weight:400;font-size:12.5px;opacity:.8;">（${esc(d.mode)} · ${esc((d.finished_at || '').slice(11))}）</span></span></div>
       <div class="summary-grid">
-        <div class="sum-box"><div class="n">${fmt(d.total)}</div><div class="t">本次目标 URL 数</div></div>
-        <div class="sum-box"><div class="n" style="color:var(--ok);">${fmt(d.succeeded_urls)}</div><div class="t">成功提交</div></div>
-        <div class="sum-box"><div class="n" style="color:${d.failed_urls ? 'var(--err)' : 'var(--muted)'};">${fmt(d.failed_urls)}</div><div class="t">失败数量</div></div>
+        <div class="sum-box"><div class="n">${fmt(d.total)}</div><div class="t">${esc(t('sumTarget'))}</div></div>
+        <div class="sum-box"><div class="n" style="color:var(--ok);">${fmt(d.succeeded_urls)}</div><div class="t">${esc(t('sumOk'))}</div></div>
+        <div class="sum-box"><div class="n" style="color:${d.failed_urls ? 'var(--err)' : 'var(--muted)'};">${fmt(d.failed_urls)}</div><div class="t">${esc(t('sumFail'))}</div></div>
       </div>
-      ${d.invalid_count ? `<div style="font-size:12.5px;margin-bottom:8px;">${d.invalid_count} 个 URL 因域名与网站地址不一致被跳过（示例：<code>${esc(d.invalid_urls[0])}</code>）</div>` : ''}
-      ${d.stopped_early ? `<div style="color:var(--err);font-weight:600;margin-bottom:8px;">检测到密钥或参数错误（400/403/422），已自动停止后续批次，请先检查密钥配置。</div>` : ''}
-      ${d.rate_limited ? `<div style="font-size:12.5px;color:var(--warn);margin-bottom:8px;font-weight:600;">本次触发过搜索引擎 429 限流，自适应退避已将批次间隔最高调整至 ${esc(d.max_interval_used)} 秒，未成功的批次下次增量会自动重推。</div>` : ''}
-      ${(d.meta && d.meta.sitemaps_failed > 0) ? `<div style="font-size:12.5px;color:var(--warn);margin-bottom:8px;">注意：有 ${d.meta.sitemaps_failed} 个子 Sitemap 抓取失败已跳过，下次运行会重新抓取。</div>` : ''}
-      ${rows ? `<div class="tbl-wrap"><table><thead><tr><th style="width:70px;">批次</th><th style="width:90px;">URL 数</th><th style="width:100px;">HTTP 状态</th><th>结果说明</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div style="font-size:12.5px;color:var(--muted);">本次没有需要提交的 URL。</div>'}
+      ${d.invalid_count ? `<div style="font-size:12.5px;margin-bottom:8px;">${esc(t('invalidSkippedFmt', { n: d.invalid_count, url: d.invalid_urls[0] || '' }))}</div>` : ''}
+      ${d.stopped_early ? `<div style="color:var(--err);font-weight:600;margin-bottom:8px;">${esc(t('stoppedEarlyNote'))}</div>` : ''}
+      ${d.rate_limited ? `<div style="font-size:12.5px;color:var(--warn);margin-bottom:8px;font-weight:600;">${esc(t('rateLimitNote', { sec: d.max_interval_used }))}</div>` : ''}
+      ${(d.meta && d.meta.sitemaps_failed > 0) ? `<div style="font-size:12.5px;color:var(--warn);margin-bottom:8px;">${esc(t('sitemapFailPushNote', { n: d.meta.sitemaps_failed }))}</div>` : ''}
+      ${rows ? `<div class="tbl-wrap"><table><thead><tr><th style="width:80px;">${esc(t('thBatch'))}</th><th style="width:90px;">${esc(t('thCount'))}</th><th style="width:110px;">${esc(t('thStatus'))}</th><th>${esc(t('thResult'))}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div style="font-size:12.5px;color:var(--muted);">${esc(t('noBatchesNote'))}</div>`}
     </div>`;
+}
+
+function updateManualCount() {
+  const v = $('manualUrls').value.split('\n').filter(l => l.trim()).length;
+  $('manualCount').textContent = t('manualCountFmt', { n: v });
 }
 
 async function checkResumeJob() {
   try {
     const j = await api('/api/push/status');
     if (j && j.running) {
+      lastJob = j;
       setPushButtons(false);
       $('pushProgress').classList.add('show');
       renderProgress(j);
@@ -798,12 +932,10 @@ async function checkResumeJob() {
   } catch (_) {}
 }
 
-$('manualUrls').addEventListener('input', e => {
-  const v = e.target.value.split('\n').filter(l => l.trim()).length;
-  $('manualCount').textContent = `共 ${v} 行有效 URL`;
-});
+$('manualUrls').addEventListener('input', updateManualCount);
 $('endpoint').addEventListener('change', () => updateEndpointStats(readCfgBody()));
-loadCfg().catch(e => toast('加载配置失败：' + e.message));
+applyLang();
+loadCfg().catch(e => toast(t('loadCfgFail') + e.message));
 checkResumeJob();
 </script>
 </body>

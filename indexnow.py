@@ -60,6 +60,10 @@ def now_iso():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _bi(lang, zh, en):
+    return en if lang == "en" else zh
+
+
 def log_line(message):
     LOG_DIR.mkdir(exist_ok=True)
     line = f"[{now_iso()}] {message}"
@@ -196,12 +200,12 @@ def write_key_file(key):
 # 密钥文件在线验证
 # ---------------------------------------------------------------------------
 
-def check_key_file(cfg):
+def check_key_file(cfg, lang="zh"):
     key = cfg.get("key", "")
     try:
         validate_key(key)
     except ValueError as e:
-        return {"ok": False, "message": str(e), "checks": []}
+        return {"ok": False, "message": str(e) if lang != "en" else "Invalid key format (8-128 letters, digits or hyphens).", "checks": []}
 
     expected_host = normalize_site_url(cfg["site_url"])
     key_url = effective_key_location(cfg)
@@ -231,65 +235,91 @@ def check_key_file(cfg):
             content_type = resp.headers.get("Content-Type", "")
             raw = resp.read(65536)
         if fallback_unverified:
-            checks.append("提示: 本机代理的 SSL 证书链不被标准库直接信任，本地检测已临时跳过证书链校验；"
-                          "搜索引擎服务器从公网直连你的网站，不受本机代理影响。")
+            checks.append(_bi(lang,
+                "提示: 本机代理的 SSL 证书链不被标准库直接信任，本地检测已临时跳过证书链校验；搜索引擎服务器从公网直连你的网站，不受本机代理影响。",
+                "Note: local proxy SSL chain is not trusted by Python's default CA store, so local cert verification was bypassed for this check. Search engines fetch your site from the public internet and are unaffected by your local proxy."))
         elif not verify_ssl:
-            checks.append("提示: 已在设置中关闭 SSL 证书校验，本次仅跳过证书校验读取内容。")
+            checks.append(_bi(lang,
+                "提示: 已在设置中关闭 SSL 证书校验，本次仅跳过证书校验读取内容。",
+                "Note: SSL certificate verification is disabled in settings; content was fetched without cert verification."))
     except urllib.error.HTTPError as e:
-        checks.append(f"HTTP 状态码: {e.code}（需要 200；404 通常表示文件尚未上传或路径不对）")
-        result["message"] = f"无法访问密钥文件（HTTP {e.code}）。请先把密钥文件上传到网站对应位置。"
+        checks.append(_bi(lang,
+            f"HTTP 状态码: {e.code}（需要 200；404 通常表示文件尚未上传或路径不对）",
+            f"HTTP status: {e.code} (expected 200; 404 usually means the file is not uploaded or path is wrong)"))
+        result["message"] = _bi(lang,
+            f"无法访问密钥文件（HTTP {e.code}）。请先把密钥文件上传到网站对应位置。",
+            f"Key file is not accessible (HTTP {e.code}). Please upload the key file to the matching path on your site.")
         return result
     except Exception as e:
-        checks.append(f"请求异常: {e}")
-        result["message"] = f"请求密钥文件失败: {e}"
+        checks.append(_bi(lang, f"请求异常: {e}", f"Request error: {e}"))
+        result["message"] = _bi(lang, f"请求密钥文件失败: {e}", f"Failed to fetch key file: {e}")
         return result
 
-    checks.append(f"HTTP 状态码: {status}")
+    checks.append(_bi(lang, f"HTTP 状态码: {status}", f"HTTP status: {status}"))
     if status != 200:
-        result["message"] = f"密钥文件返回 HTTP {status}，需要返回 200。"
+        result["message"] = _bi(lang,
+            f"密钥文件返回 HTTP {status}，需要返回 200。",
+            f"Key file returned HTTP {status}; expected 200.")
         return result
 
-    final_host = f"{urllib.parse.urlparse(final_url).scheme}://{urllib.parse.urlparse(final_url).netloc.lower()}"
-    exp_parsed = urllib.parse.urlparse(expected_host)
-    exp_host_only = exp_parsed.netloc.lower()
+    exp_host_only = urllib.parse.urlparse(expected_host).netloc.lower()
     final_host_only = urllib.parse.urlparse(final_url).netloc.lower()
     if final_host_only != exp_host_only:
-        checks.append(f"跳转后域名: {final_url}（跨域名跳转会验证失败）")
-        result["message"] = "密钥 URL 跳转到了其他域名（或 www/非 www 不一致），Bing 会判定验证失败。"
+        checks.append(_bi(lang,
+            f"跳转后域名: {final_url}（跨域名跳转会验证失败）",
+            f"Redirected to: {final_url} (cross-domain redirects fail verification)"))
+        result["message"] = _bi(lang,
+            "密钥 URL 跳转到了其他域名（或 www/非 www 不一致），Bing 会判定验证失败。",
+            "Key URL redirects to a different host (or www vs non-www mismatch); Bing will fail verification.")
         return result
     if final_url.rstrip("/") != key_url.rstrip("/"):
-        checks.append(f"发生跳转 -> {final_url}（同域名跳转，继续检查内容）")
+        checks.append(_bi(lang,
+            f"发生跳转 -> {final_url}（同域名跳转，继续检查内容）",
+            f"Redirected -> {final_url} (same-host redirect; checking content)"))
     else:
-        checks.append(f"最终地址未跳转: {final_url}")
-    _ = final_host
+        checks.append(_bi(lang, f"最终地址未跳转: {final_url}", f"No redirect, final URL: {final_url}"))
 
     if raw.startswith(b"\xef\xbb\xbf"):
-        checks.append("警告: 文件包含 UTF-8 BOM，部分验证器可能判定内容不匹配，建议使用本工具下载的密钥文件")
+        checks.append(_bi(lang,
+            "警告: 文件包含 UTF-8 BOM，部分验证器可能判定内容不匹配，建议使用本工具下载的密钥文件",
+            "Warning: file contains a UTF-8 BOM which may cause mismatch; use the .txt file downloaded from this tool"))
     else:
-        checks.append("编码检查: 无 BOM")
+        checks.append(_bi(lang, "编码检查: 无 BOM", "Encoding check: no UTF-8 BOM"))
 
     if "text/html" in content_type.lower():
-        checks.append(f"警告: Content-Type 为 {content_type}（理想应为 text/plain）")
+        checks.append(_bi(lang,
+            f"警告: Content-Type 为 {content_type}（理想应为 text/plain）",
+            f"Warning: Content-Type is {content_type} (ideally text/plain)"))
 
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
-        checks.append("文件不是有效的 UTF-8 文本")
-        result["message"] = "密钥文件不是 UTF-8 文本（可能上传后被当成了网页或二进制文件）。"
+        checks.append(_bi(lang, "文件不是有效的 UTF-8 文本", "File is not valid UTF-8 text"))
+        result["message"] = _bi(lang,
+            "密钥文件不是 UTF-8 文本（可能上传后被当成了网页或二进制文件）。",
+            "Key file is not UTF-8 text (may have been stored as HTML/binary).")
         return result
 
     if text == key:
-        checks.append("文件内容与密钥完全一致 ✔")
+        checks.append(_bi(lang, "文件内容与密钥完全一致 ✔", "File content matches key exactly ✔"))
         result["ok"] = True
-        result["message"] = "密钥文件验证通过！可以开始推送 URL。"
+        result["message"] = _bi(lang,
+            "密钥文件验证通过！可以开始推送 URL。",
+            "Key file verified! You can start pushing URLs.")
     elif text.strip() == key:
-        checks.append("文件内容去除首尾空白后与密钥一致（存在换行/空格，通常可用）")
+        checks.append(_bi(lang,
+            "文件内容去除首尾空白后与密钥一致（存在换行/空格，通常可用）",
+            "Content matches after trimming whitespace (trailing newline/space present; usually fine)"))
         result["ok"] = True
-        result["message"] = "密钥文件基本可用（含首尾空白）。若后续提交返回 403，请换成纯密钥无换行版本。"
+        result["message"] = _bi(lang,
+            "密钥文件基本可用（含首尾空白）。若后续提交返回 403，请换成纯密钥无换行版本。",
+            "Key file is usable (contains leading/trailing whitespace). If pushes return 403, upload a clean no-newline version.")
     else:
         preview = text[:200].replace("\n", "\\n")
-        checks.append(f"文件实际内容预览: {preview!r}")
-        result["message"] = "密钥文件内容不正确：文件里应当只包含密钥字符串本身（也不能是首页 HTML）。"
+        checks.append(_bi(lang, f"文件实际内容预览: {preview!r}", f"Actual content preview: {preview!r}"))
+        result["message"] = _bi(lang,
+            "密钥文件内容不正确：文件里应当只包含密钥字符串本身（也不能是首页 HTML）。",
+            "Incorrect key file content: file must contain only the key string itself (not homepage HTML).")
     return result
 
 
@@ -533,18 +563,29 @@ def post_batch(endpoint, payload, timeout=DEFAULT_TIMEOUT, max_retries=3, verify
             return {"status": 0, "ok": False, "body": f"网络异常: {e}", "saw_429": saw_429}
 
 
-def describe_status(status):
-    return {
+def describe_status(status, lang="zh"):
+    zh_map = {
         200: "已接收（密钥已验证）",
         202: "已接收（搜索引擎稍后验证密钥，属正常首次提交响应）",
         400: "请求格式错误",
         403: "密钥验证未通过或当日提交配额已用尽（请确认密钥文件可访问，并检查 Bing 后台配额）",
         422: "URL 与 host 不一致或参数不合法",
         429: "触发频率限制（已自动重试仍失败，请降低推送频率）",
-    }.get(status, "网络错误或服务器异常")
+    }
+    en_map = {
+        200: "Accepted (key validated)",
+        202: "Accepted (engine will verify key asynchronously; normal on first push)",
+        400: "Bad request (malformed payload)",
+        403: "Key verification failed or daily submission quota exhausted",
+        422: "URL host mismatch or invalid parameter schema",
+        429: "Rate limit exceeded (still failing after retries; reduce push frequency)",
+    }
+    if lang == "en":
+        return en_map.get(status, "Network error or server failure")
+    return zh_map.get(status, "网络错误或服务器异常")
 
 
-def run_push(cfg, url_map=None, explicit_urls=None, mode="changed", dry_run=False, limit=0, progress_cb=None, should_stop=None):
+def run_push(cfg, url_map=None, explicit_urls=None, mode="changed", dry_run=False, limit=0, progress_cb=None, should_stop=None, lang="zh"):
     """
     返回结构化推送结果。仅对返回 200/202 的批次更新本地 state。
     progress_cb 会收到 event='start' 初始化事件与 event='batch' 批次进度事件。
@@ -556,10 +597,9 @@ def run_push(cfg, url_map=None, explicit_urls=None, mode="changed", dry_run=Fals
 
     if explicit_urls is not None:
         target_urls, invalid_urls = normalize_urls(explicit_urls, cfg)
-        # 显式提交的 URL 也尽量保留 sitemap 中的 lastmod（如有）
         url_map = url_map or {}
         push_map = {u: url_map.get(u, "") for u in target_urls}
-        mode_label = "指定 URL"
+        mode_label = _bi(lang, "指定 URL", "Manual URLs")
     else:
         if url_map is None:
             sitemap_url = cfg.get("sitemap_url") or (normalize_site_url(cfg["site_url"]).rstrip("/") + "/sitemap.xml")
@@ -568,10 +608,10 @@ def run_push(cfg, url_map=None, explicit_urls=None, mode="changed", dry_run=Fals
         summary_diff = (len(new_urls), len(changed_urls))
         if mode == "all":
             push_map = dict(url_map)
-            mode_label = "全量"
+            mode_label = _bi(lang, "全量", "Full Sitemap")
         else:
             push_map = {u: url_map[u] for u in (new_urls + changed_urls)}
-            mode_label = "增量(新增+变更)"
+            mode_label = _bi(lang, "增量(新增+变更)", "Incremental (new + changed)")
 
     ordered = list(push_map.keys())
     if limit and limit > 0:
@@ -642,7 +682,8 @@ def run_push(cfg, url_map=None, explicit_urls=None, mode="changed", dry_run=Fals
             "urlList": batch,
         }
         if dry_run:
-            info = {"batch": idx, "count": len(batch), "status": "DRY-RUN", "ok": True, "message": "预演模式，未实际发送", "sample": batch[:3]}
+            info = {"batch": idx, "count": len(batch), "status": "DRY-RUN", "ok": True,
+                    "message": _bi(lang, "预演模式，未实际发送", "Dry run — not sent"), "sample": batch[:3]}
         else:
             resp = post_batch(endpoint, payload, timeout=timeout, max_retries=max_retries, verify_ssl=verify_ssl)
             grace_used = 0
@@ -658,10 +699,12 @@ def run_push(cfg, url_map=None, explicit_urls=None, mode="changed", dry_run=Fals
                 "count": len(batch),
                 "status": status,
                 "ok": resp["ok"],
-                "message": describe_status(status) if status else resp["body"],
+                "message": describe_status(status, lang) if status else resp["body"],
             }
             if grace_used:
-                info["message"] += f"（已自动等待并重试 {grace_used} 次）"
+                info["message"] += _bi(lang,
+                    f"（已自动等待并重试 {grace_used} 次）",
+                    f" (auto-retried after grace period {grace_used}x)")
             if resp["body"] and not resp["ok"]:
                 info["detail"] = resp["body"][:300]
             log_line(f"push batch={idx} count={len(batch)} status={status} ok={resp['ok']} host={host}")
@@ -746,6 +789,7 @@ def start_push_job(body):
     dry_run = bool(body.get("dry_run"))
     limit = max(0, int(body.get("limit") or 0))
     urls_text = body.get("urls", "")
+    lang = body.get("lang", "zh")
     stop_event = threading.Event()
 
     with _JOB_LOCK:
@@ -760,7 +804,7 @@ def start_push_job(body):
             "succeeded_urls": 0, "failed_urls": 0,
             "batches_done": 0, "batches_total": 0, "batch_size": 0,
             "elapsed": 0.0, "last_status": None,
-            "last_message": "正在整理 URL..." if mode == "manual" else "正在抓取并解析 Sitemap...",
+            "last_message": _bi(lang, "正在整理 URL...", "Preparing URLs...") if mode == "manual" else _bi(lang, "正在抓取并解析 Sitemap...", "Fetching and parsing Sitemap..."),
             "events": [], "result": None, "error": None,
             "cancel_requested": False, "dry_run": dry_run,
         })
@@ -773,14 +817,17 @@ def start_push_job(body):
             with _JOB_LOCK:
                 _PUSH_JOB.update(
                     phase="pushing", total=ev["total"], batches_total=ev["batches_total"],
-                    batch_size=ev["batch_size"], last_message=f"共 {ev['total']} 个 URL，分 {ev['batches_total']} 批提交",
+                    batch_size=ev["batch_size"],
+                    last_message=_bi(lang, f"共 {ev['total']} 个 URL，分 {ev['batches_total']} 批提交",
+                                    f"{ev['total']} URLs across {ev['batches_total']} batches"),
                     elapsed=round(time.time() - t0, 1),
                 )
         elif kind == "batch":
             with _JOB_LOCK:
                 planned = _PUSH_JOB.get("total") or 0
                 pct = min(100.0, (ev["processed"] / planned * 100.0) if planned else 0.0)
-                msg = f"第 {ev['batch']} 批（{ev['count']} 个）→ HTTP {ev['status']}"
+                msg = _bi(lang, f"第 {ev['batch']} 批（{ev['count']} 个）→ HTTP {ev['status']}",
+                          f"Batch {ev['batch']} ({ev['count']} URLs) -> HTTP {ev['status']}")
                 _PUSH_JOB["events"].append({"text": msg, "ok": ev["ok"], "status": ev["status"]})
                 _PUSH_JOB["events"] = _PUSH_JOB["events"][-30:]
                 _PUSH_JOB.update(
@@ -795,10 +842,10 @@ def start_push_job(body):
         try:
             if mode == "manual":
                 res = run_push(cfg, explicit_urls=urls_text.splitlines(), dry_run=dry_run, limit=limit,
-                               progress_cb=on_progress, should_stop=stop_event.is_set)
+                               progress_cb=on_progress, should_stop=stop_event.is_set, lang=lang)
             else:
                 res = run_push(cfg, mode=mode, dry_run=dry_run, limit=limit,
-                               progress_cb=on_progress, should_stop=stop_event.is_set)
+                               progress_cb=on_progress, should_stop=stop_event.is_set, lang=lang)
             res["ok"] = True
             with _JOB_LOCK:
                 _PUSH_JOB["result"] = res
@@ -811,7 +858,7 @@ def start_push_job(body):
                     _PUSH_JOB["percent"] = 100.0
                 _PUSH_JOB["succeeded_urls"] = res["succeeded_urls"]
                 _PUSH_JOB["failed_urls"] = res["failed_urls"]
-                _PUSH_JOB["last_message"] = "任务已取消（已推送部分已记录）" if res.get("cancelled") else "推送完成"
+                _PUSH_JOB["last_message"] = _bi(lang, "任务已取消（已推送部分已记录）", "Cancelled (completed batches saved)") if res.get("cancelled") else _bi(lang, "推送完成", "Push complete")
                 _PUSH_JOB["elapsed"] = round(time.time() - t0, 1)
         except Exception as e:
             with _JOB_LOCK:
@@ -932,7 +979,7 @@ def make_handler():
                     self._send_json({"ok": True, "key": key})
 
                 elif parsed.path == "/api/check-key":
-                    self._send_json(check_key_file(cfg))
+                    self._send_json(check_key_file(cfg, lang=body.get("lang", "zh")))
 
                 elif parsed.path == "/api/preview":
                     sm = cfg.get("sitemap_url") or (normalize_site_url(cfg["site_url"]).rstrip("/") + "/sitemap.xml")
@@ -957,11 +1004,12 @@ def make_handler():
                     mode = body.get("mode", "changed")
                     dry_run = bool(body.get("dry_run"))
                     limit = max(0, int(body.get("limit") or 0))
+                    lang = body.get("lang", "zh")
                     if mode == "manual":
                         raw_urls = body.get("urls", "").splitlines()
-                        summary = run_push(cfg, explicit_urls=raw_urls, dry_run=dry_run, limit=limit)
+                        summary = run_push(cfg, explicit_urls=raw_urls, dry_run=dry_run, limit=limit, lang=lang)
                     else:
-                        summary = run_push(cfg, mode=mode, dry_run=dry_run, limit=limit)
+                        summary = run_push(cfg, mode=mode, dry_run=dry_run, limit=limit, lang=lang)
                     summary["ok"] = True
                     self._send_json(summary)
 
